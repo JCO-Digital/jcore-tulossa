@@ -1,0 +1,36 @@
+{
+  "name": "jcore-tulossa",
+  "version": "0.1.0",
+  "description": "Coming soon and maintenance mode for JCORE sites: the theme's own page, client preview links and a scheduled launch.",
+  "author": "J&Co Digital Oy <support@jco.fi>",
+  "license": "GPL-2.0-or-later",
+  "private": true,
+  "scripts": {
+    "build": "wp-scripts build --blocks-manifest",
+    "start": "wp-scripts start --blocks-manifest",
+    "format": "wp-scripts format src",
+    "lint:js": "wp-scripts lint-js src",
+    "lint:css": "wp-scripts lint-style 'src/**/*.scss' --allow-empty-input",
+    "lint:php": "composer lint",
+    "check": "pnpm lint:js && pnpm lint:css && pnpm lint:php",
+    "i18n": "pnpm make-pot && pnpm make-mo && pnpm make-json",
+    "make-pot": "wp i18n make-pot . languages/jcore-tulossa.pot --domain=jcore-tulossa --slug=jcore-tulossa --exclude=vendor,node_modules,src,release,.wp",
+    "make-mo": "wp i18n make-mo languages languages",
+    "make-json": "pnpm --package=@wp-blocks/make-pot@1.6.3 dlx makejson build/ languages/",
+    "playground": "wp-playground-cli server --blueprint=.wp/blueprint.json --mount=.:/wordpress/wp-content/plugins/jcore-tulossa --mount=./.wp/mu-plugins:/wordpress/wp-content/mu-plugins --php=8.2 --port=8828"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^30.27.0",
+    "@wp-playground/cli": "^3.1.54",
+    "typescript": "~6.0.0"
+  },
+  "packageManager": "pnpm@11.3.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JCO-Digital/jcore-tulossa.git"
+  },
+  "bugs": {
+    "url": "https://github.com/JCO-Digital/jcore-tulossa/issues"
+  },
+  "homepage": "https://github.com/JCO-Digital/jcore-tulossa#readme"
+}
