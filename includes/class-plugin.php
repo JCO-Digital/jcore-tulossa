@@ -47,6 +47,14 @@ final class Plugin {
 	public function boot(): void {
 		$this->register_updater();
 
+		Templates::register();
+		Content::register();
+		Launch::register();
+		Links::register();
+		Gate::register();
+		Admin_Bar::register();
+		Health::register();
+
 		add_action( 'init', array( $this, 'load_textdomain' ) );
 		add_action( 'init', array( $this, 'register_blocks' ) );
 		add_action( 'init', array( $this, 'set_block_script_translations' ), 20 );
@@ -56,6 +64,25 @@ final class Plugin {
 			Admin\Menu::register();
 			add_filter( 'plugin_action_links_' . plugin_basename( JCORE_TULOSSA_FILE ), array( $this, 'action_links' ) );
 		}
+	}
+
+	/**
+	 * On activation: the Global Content posts of the page, if Maailma is there.
+	 *
+	 * @return void
+	 */
+	public static function activate(): void {
+		Content::ensure();
+	}
+
+	/**
+	 * On deactivation: no launch left waiting in cron. The settings stay, so the site is
+	 * closed again if the plugin comes back.
+	 *
+	 * @return void
+	 */
+	public static function deactivate(): void {
+		wp_clear_scheduled_hook( Launch::CRON_HOOK );
 	}
 
 	/**
@@ -145,6 +172,7 @@ final class Plugin {
 	 */
 	public function register_rest_routes(): void {
 		( new Rest\Settings_Controller() )->register_routes();
+		( new Rest\Links_Controller() )->register_routes();
 	}
 
 	/**

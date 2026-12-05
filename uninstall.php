@@ -18,6 +18,8 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
  */
 function jcore_tulossa_uninstall_site(): void {
 	delete_option( 'jcore_tulossa_settings' );
+	delete_option( 'jcore_tulossa_links' );
+	wp_clear_scheduled_hook( 'jcore_tulossa_launch' );
 }
 
 if ( is_multisite() ) {

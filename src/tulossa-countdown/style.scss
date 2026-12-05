@@ -1,0 +1,52 @@
+// The countdown: four numbers in a row, the unit under each. Sizes follow
+// the block's own font size (typography support), colours the theme's.
+.jcore-tulossa-countdown {
+
+	&__units {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.5em;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__unit {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		min-width: 3.5em;
+	}
+
+	&__number {
+		font-size: 2.5em;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
+	}
+
+	&__label {
+		margin-top: 0.35em;
+		font-size: 0.8em;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		opacity: 0.75;
+	}
+
+	&__note {
+		margin: 1em 0 0;
+		font-size: 0.85em;
+		opacity: 0.75;
+	}
+}
+
+// The launch time in words, for screen readers (the numbers are hidden from
+// them: a number changing every second would be read out again and again).
+.jcore-tulossa-countdown__sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
