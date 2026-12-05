@@ -12,10 +12,19 @@ Coming soon and maintenance mode for JCORE sites: the theme's own page, client p
 
 == Description ==
 
-Describe what the plugin does for the site owner. This text is shown in the "View details" popup on the Plugins screen, so write it for them, not for developers.
+Close the site to visitors while it is being built or updated, and open it again by hand or at a set time. Logged-in users who write content keep seeing the real site; everyone else sees a coming soon or maintenance page.
+
+The setting is under Settings → JCORE Tulossa. A red "Tulossa" badge in the admin bar shows while the site is closed, and switches it open or closed with one click.
 
 = Features =
 
+* **Two modes** – Coming soon for a site that hasn't launched yet, Maintenance (HTTP 503 with Retry-After, so search engines come back later) for one that is being worked on. Neither page is indexed or cached.
+* **Content you edit like any other** – the page's text is Global Content (JCORE Maailma): "tulossa" for coming soon, "tulossa-maintenance" for maintenance, created on first use and translatable with Polylang. The page itself is a blank template in the theme's styles, with no header or footer. Without Maailma it shows a default text.
+* **Scheduled launch** – set a launch time and the site opens by itself. The Launch countdown block counts down to it.
+* **Preview links** – send a client a link that lets them see the real site without an account. Links can expire and can be revoked at any time.
+* **Who sees the site** – choose which logged-in users get through, allow IP addresses or ranges, and keep paths such as the privacy policy or a payment provider's callback open.
+* **Site Health** – warns about a site that has stayed closed too long, and about an open site that still asks search engines not to index it.
+* **Per environment** – `define( 'JCORE_TULOSSA_MODE', 'coming_soon' );` in wp-config.php keeps for example a staging site closed whatever the setting says.
 * **Automatic updates** – through the J&Co Digital update service.
 
 = External services =
