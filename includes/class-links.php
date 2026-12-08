@@ -179,7 +179,10 @@ final class Links {
 			$_COOKIE[ self::COOKIE ] = $cookie['value'];
 			self::touch( $id );
 		}
-		wp_safe_redirect( remove_query_arg( self::QUERY_ARG ) );
+		// The redirect carries the cookie: no cache may keep it and hand it to others.
+		nocache_headers();
+		header( 'Referrer-Policy: no-referrer' );
+		wp_safe_redirect( wp_validate_redirect( remove_query_arg( self::QUERY_ARG ), home_url( '/' ) ) );
 		exit;
 	}
 

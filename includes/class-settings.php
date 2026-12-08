@@ -49,7 +49,7 @@ final class Settings {
 	 * - capability: logged-in users with it see the real site.
 	 * - launch:     when the site opens by itself, local time "Y-m-d\TH:i", or ''.
 	 * - ips:        addresses and CIDR ranges that see the real site, one per line.
-	 * - paths:      paths that stay reachable, one per line, matched from the start.
+	 * - paths:      paths that stay reachable, one per line, with everything below them.
 	 * - since:      when the site was last closed (Unix time), for Site Health.
 	 */
 	private const DEFAULTS = array(

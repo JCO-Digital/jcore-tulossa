@@ -9,9 +9,10 @@ import {
 	Spinner,
 	TextControl,
 } from '@wordpress/components';
+import { speak } from '@wordpress/a11y';
 import { dateI18n, getSettings } from '@wordpress/date';
-import { useEffect, useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { useEffect, useRef, useState } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
 
 const PATH = '/jcore-tulossa/v1/links';
 
@@ -54,6 +55,7 @@ export default function PreviewLinks( { onError } ) {
 	const [ busy, setBusy ] = useState( false );
 	const [ created, setCreated ] = useState( null );
 	const [ copied, setCopied ] = useState( false );
+	const urlRef = useRef( null );
 
 	useEffect( () => {
 		apiFetch( { path: PATH } )
@@ -96,10 +98,35 @@ export default function PreviewLinks( { onError } ) {
 			.catch( ( e ) => onError( e.message ) );
 	};
 
-	const copy = () =>
+	// The clipboard is only there on https (or localhost). Without it, or if
+	// copying fails, the link is selected so it can be copied by hand.
+	const selectUrl = () => {
+		const doc = urlRef.current.ownerDocument;
+		const selection = doc.defaultView.getSelection();
+		const range = doc.createRange();
+		range.selectNodeContents( urlRef.current );
+		selection.removeAllRanges();
+		selection.addRange( range );
+		const message = __(
+			'Could not copy. The link is selected: copy it with Ctrl+C or Cmd+C.',
+			'jcore-tulossa'
+		);
+		onError( message );
+		speak( message, 'assertive' );
+	};
+	const copy = () => {
+		if ( ! window.navigator.clipboard ) {
+			selectUrl();
+			return;
+		}
 		window.navigator.clipboard
 			.writeText( created )
-			.then( () => setCopied( true ) );
+			.then( () => {
+				setCopied( true );
+				speak( __( 'Link copied.', 'jcore-tulossa' ) );
+			} )
+			.catch( selectUrl );
+	};
 
 	const durations = [
 		{ value: '7', label: __( '7 days', 'jcore-tulossa' ) },
@@ -163,7 +190,7 @@ export default function PreviewLinks( { onError } ) {
 							) }
 						</p>
 						<p className="jcore-tulossa-admin__url">
-							<code>{ created }</code>{ ' ' }
+							<code ref={ urlRef }>{ created }</code>{ ' ' }
 							<Button
 								variant="secondary"
 								size="small"
@@ -182,11 +209,19 @@ export default function PreviewLinks( { onError } ) {
 					<table className="widefat striped jcore-tulossa-admin__links">
 						<thead>
 							<tr>
-								<th>{ __( 'For', 'jcore-tulossa' ) }</th>
-								<th>{ __( 'Created', 'jcore-tulossa' ) }</th>
-								<th>{ __( 'Expires', 'jcore-tulossa' ) }</th>
-								<th>{ __( 'Last used', 'jcore-tulossa' ) }</th>
-								<th>
+								<th scope="col">
+									{ __( 'For', 'jcore-tulossa' ) }
+								</th>
+								<th scope="col">
+									{ __( 'Created', 'jcore-tulossa' ) }
+								</th>
+								<th scope="col">
+									{ __( 'Expires', 'jcore-tulossa' ) }
+								</th>
+								<th scope="col">
+									{ __( 'Last used', 'jcore-tulossa' ) }
+								</th>
+								<th scope="col">
 									<span className="screen-reader-text">
 										{ __( 'Actions', 'jcore-tulossa' ) }
 									</span>
@@ -196,7 +231,7 @@ export default function PreviewLinks( { onError } ) {
 						<tbody>
 							{ links.map( ( link ) => (
 								<tr key={ link.id }>
-									<td>{ link.name }</td>
+									<th scope="row">{ link.name }</th>
 									<td>{ date( link.created ) }</td>
 									<td>{ expiry( link ) }</td>
 									<td>{ date( link.last_used ) }</td>
@@ -205,6 +240,14 @@ export default function PreviewLinks( { onError } ) {
 											variant="link"
 											isDestructive
 											onClick={ () => revoke( link ) }
+											aria-label={ sprintf(
+												/* translators: %s: who the link is for. */
+												__(
+													'Revoke the link for %s',
+													'jcore-tulossa'
+												),
+												link.name
+											) }
 										>
 											{ __( 'Revoke', 'jcore-tulossa' ) }
 										</Button>

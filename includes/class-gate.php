@@ -49,6 +49,45 @@ final class Gate {
 		// No sitemaps while closed: core's (wp-sitemap.xml) and Yoast's (sitemap_index.xml).
 		add_filter( 'wp_sitemaps_enabled', array( self::class, 'sitemaps_enabled' ) );
 		add_filter( 'wpseo_enable_xml_sitemap', array( self::class, 'sitemaps_enabled' ) );
+		// The REST API would hand out the closed site's content (posts, pages, media, users).
+		add_filter( 'rest_pre_dispatch', array( self::class, 'rest_closed' ), 10, 3 );
+	}
+
+	/**
+	 * REST namespaces that serve the site's content, closed to visitors while the site is.
+	 */
+	private const REST_CONTENT = array( '/wp/v2', '/oembed/1.0' );
+
+	/**
+	 * While the site is closed, a visitor who isn't logged in and isn't let through gets no
+	 * content from the REST API (core's wp/v2 and oEmbed routes). Logged-in users keep it:
+	 * the editor runs on it, and WordPress checks their own permissions. A route under one of
+	 * the open paths ("/wp-json/wp/v2/...") stays open.
+	 *
+	 * @param mixed            $result  A response already decided, or null.
+	 * @param \WP_REST_Server  $server  The REST server.
+	 * @param \WP_REST_Request $request The request.
+	 *
+	 * @return mixed
+	 */
+	public static function rest_closed( $result, $server, $request ) {
+		if ( null !== $result || ! Settings::is_closed() || is_user_logged_in() ) {
+			return $result;
+		}
+		$route = '/' . ltrim( (string) $request->get_route(), '/' );
+		$match = static fn( string $prefix ): bool => $route === $prefix || str_starts_with( $route, $prefix . '/' );
+		if ( ! array_filter( self::REST_CONTENT, $match ) ) {
+			return $result;
+		}
+		if ( self::matches_any( '/wp-json' . $route, Settings::lines( 'paths' ) ) || self::let_through() ) {
+			return $result;
+		}
+
+		return new \WP_Error(
+			'jcore_tulossa_closed',
+			__( 'The site is not open yet.', 'jcore-tulossa' ),
+			array( 'status' => rest_authorization_required_code() )
+		);
 	}
 
 	/**
@@ -72,10 +111,32 @@ final class Gate {
 		if ( $preview ) {
 			self::serve( $preview );
 		}
+		if ( ! Settings::is_closed() ) {
+			return;
+		}
 		if ( ! self::applies() ) {
+			// Someone let through sees the real site. A page cache must not keep that copy
+			// and serve it to everyone else: caches that skip logged-in users don't know
+			// the preview cookie or the allowed addresses. An open path is public anyway.
+			if ( self::let_through() ) {
+				self::no_cache();
+			}
 			return;
 		}
 		self::serve( Settings::mode() );
+	}
+
+	/**
+	 * Tells browsers, proxies and caching plugins not to store this response.
+	 *
+	 * @return void
+	 */
+	private static function no_cache(): void {
+		nocache_headers();
+		header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private' );
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- The caching plugins' own constant.
+		}
 	}
 
 	/**
@@ -152,8 +213,7 @@ final class Gate {
 
 	/**
 	 * Whether a path stays reachable: one of WordPress's own, or one of the paths in the
-	 * settings (each matched from the start: "/wp-json/jcore-kauppa" lets the shop's callbacks
-	 * through, "/privacy" the privacy page).
+	 * settings.
 	 *
 	 * @param string   $path  The request's path, from the site's root, starting with "/".
 	 * @param string[] $rules The paths in the settings.
@@ -161,12 +221,31 @@ final class Gate {
 	 * @return bool
 	 */
 	public static function reachable( string $path, array $rules ): bool {
-		foreach ( array_merge( self::ALWAYS, $rules ) as $rule ) {
-			$rule = '/' . ltrim( trim( $rule ), '/' );
-			if ( '/' === $rule ) {
+		return self::matches_any( $path, array_merge( self::ALWAYS, $rules ) );
+	}
+
+	/**
+	 * Whether a path is one of the rules or below one, a whole path segment at a time:
+	 * "/wp-json/jcore-kauppa" lets the shop's callbacks through, "/privacy" the privacy page
+	 * and its subpages, but not "/privacy-secret". A path with "." or ".." segments never
+	 * matches, so "/privacy/../secret" can't slip past.
+	 *
+	 * @param string   $path  The path, starting with "/".
+	 * @param string[] $rules Paths.
+	 *
+	 * @return bool
+	 */
+	public static function matches_any( string $path, array $rules ): bool {
+		if ( preg_match( '#(^|/)\.{1,2}(/|$)#', rawurldecode( $path ) ) ) {
+			return false;
+		}
+		foreach ( $rules as $rule ) {
+			$rule = rtrim( '/' . ltrim( trim( $rule ), '/' ), '/' );
+			if ( '' === $rule ) {
 				continue; // "/" alone would open the whole site.
 			}
-			if ( str_starts_with( $path, $rule ) ) {
+			// A file ("/robots.txt", "/wp-login.php") matches only itself and its query.
+			if ( $path === $rule || str_starts_with( $path, $rule . '/' ) ) {
 				return true;
 			}
 		}

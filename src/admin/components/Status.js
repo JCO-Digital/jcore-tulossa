@@ -135,6 +135,8 @@ export default function Status( { settings, saved, onChange } ) {
 					) }
 				>
 					<div className="jcore-tulossa-admin__launch">
+						{ /* A button's label would replace its text (the time), so
+						the name says both, and the help is linked to it. */ }
 						<Dropdown
 							popoverProps={ { placement: 'bottom-start' } }
 							renderToggle={ ( { isOpen, onToggle } ) => (
@@ -143,6 +145,24 @@ export default function Status( { settings, saved, onChange } ) {
 									variant="secondary"
 									onClick={ onToggle }
 									aria-expanded={ isOpen }
+									aria-label={
+										settings.launch
+											? sprintf(
+													/* translators: %s: the launch time. */
+													__(
+														'Launch time: %s. Change',
+														'jcore-tulossa'
+													),
+													formatLaunch(
+														settings.launch
+													)
+											  )
+											: __(
+													'Launch time: not set. Set launch time',
+													'jcore-tulossa'
+											  )
+									}
+									aria-describedby="jcore-tulossa-launch__help"
 									__next40pxDefaultSize
 								>
 									{ settings.launch
@@ -172,6 +192,10 @@ export default function Status( { settings, saved, onChange } ) {
 							<Button
 								variant="tertiary"
 								onClick={ () => onChange( { launch: '' } ) }
+								aria-label={ __(
+									'Clear the launch time',
+									'jcore-tulossa'
+								) }
 								__next40pxDefaultSize
 							>
 								{ __( 'Clear', 'jcore-tulossa' ) }
