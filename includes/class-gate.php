@@ -405,6 +405,13 @@ final class Gate {
 				return $parts;
 			}
 		);
+		// SEO plugins (Yoast) put their own title here; this page's title is the one above.
+		add_filter( 'pre_get_document_title', '__return_empty_string', PHP_INT_MAX );
+		// One <title>, printed here: Yoast removes WordPress's title tag, and its own head output
+		// is off on this page (forget_request()), so with Yoast there would be none.
+		remove_action( 'wp_head', '_wp_render_title_tag', 1 );
+		remove_action( 'wp_head', '_block_template_render_title_tag', 1 );
+		add_action( 'wp_head', array( self::class, 'title_tag' ), 1 );
 
 		self::forget_request();
 
@@ -425,5 +432,14 @@ final class Gate {
 			require JCORE_TULOSSA_PATH . 'views/standalone.php';
 		}
 		exit;
+	}
+
+	/**
+	 * Prints the page's <title> (hooked to wp_head by serve()).
+	 *
+	 * @return void
+	 */
+	public static function title_tag(): void {
+		echo '<title>' . esc_html( wp_get_document_title() ) . "</title>\n";
 	}
 }
