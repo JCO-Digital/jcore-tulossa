@@ -10,6 +10,31 @@ import Status from './components/Status';
 const PATH = '/jcore-tulossa/v1/settings';
 
 /**
+ * Brings the admin bar badge up to date after a save: the bar is drawn when the page loads,
+ * and the settings save without a reload.
+ *
+ * @param {Object|undefined} state The badge's texts from the server: title, closed, toggle.
+ */
+const updateAdminBar = ( state ) => {
+	const node = document.getElementById( 'wp-admin-bar-jcore-tulossa' );
+	if ( ! node || ! state ) {
+		return;
+	}
+	node.classList.toggle( 'is-on', state.closed );
+	node.classList.toggle( 'is-off', ! state.closed );
+	const title = node.querySelector( ':scope > .ab-item' );
+	if ( title ) {
+		title.textContent = state.title;
+	}
+	const toggle = node.querySelector(
+		'#wp-admin-bar-jcore-tulossa-toggle > .ab-item'
+	);
+	if ( toggle && state.toggle ) {
+		toggle.textContent = state.toggle;
+	}
+};
+
+/**
  * The settings screen: the mode and launch time, who sees the real site, and the client
  * preview links. Settings save with the button; links are created and revoked at once.
  *
@@ -68,6 +93,7 @@ export default function App() {
 			.then( ( settings ) => {
 				setSaved( settings );
 				setDraft( settings );
+				updateAdminBar( settings.admin_bar );
 				setNotice( {
 					status: 'success',
 					text: __( 'Settings saved.', 'jcore-tulossa' ),

@@ -7,6 +7,7 @@
 
 namespace Jcore\Tulossa\Rest;
 
+use Jcore\Tulossa\Admin_Bar;
 use Jcore\Tulossa\Content;
 use Jcore\Tulossa\Gate;
 use Jcore\Tulossa\Ip;
@@ -136,6 +137,7 @@ final class Settings_Controller extends Controller {
 				'timezone'    => wp_timezone_string(),
 				'block_theme' => wp_is_block_theme(),
 				'maailma'     => Content::available(),
+				'admin_bar'   => Admin_Bar::state(),
 				'pages'       => array(
 					Settings::COMING_SOON => array(
 						'preview'  => Gate::preview_url( Settings::COMING_SOON ),

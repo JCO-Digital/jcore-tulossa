@@ -48,6 +48,24 @@ final class Admin_Bar {
 	}
 
 	/**
+	 * The badge's texts for the mode in force: its title, whether the site is closed (red),
+	 * and the switch's text (null when wp-config.php sets the mode). The settings screen gets
+	 * these after a save, to update the badge without a reload.
+	 *
+	 * @return array{title: string, closed: bool, toggle: string|null}
+	 */
+	public static function state(): array {
+		$mode = Settings::mode();
+
+		return array(
+			/* translators: %s: the mode, e.g. Coming soon. */
+			'title'  => sprintf( __( 'Tulossa: %s', 'jcore-tulossa' ), self::mode_names()[ $mode ] ),
+			'closed' => Settings::OFF !== $mode,
+			'toggle' => null !== Settings::forced_mode() ? null : ( Settings::OFF === $mode ? __( 'Close the site (coming soon)', 'jcore-tulossa' ) : __( 'Open the site', 'jcore-tulossa' ) ),
+		);
+	}
+
+	/**
 	 * Adds the badge and its menu.
 	 *
 	 * @param \WP_Admin_Bar $bar The admin bar.
@@ -58,18 +76,16 @@ final class Admin_Bar {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		$mode   = Settings::mode();
-		$forced = null !== Settings::forced_mode();
+		$state = self::state();
 		$bar->add_node(
 			array(
 				'id'    => 'jcore-tulossa',
-				/* translators: %s: the mode, e.g. Coming soon. */
-				'title' => esc_html( sprintf( __( 'Tulossa: %s', 'jcore-tulossa' ), self::mode_names()[ $mode ] ) ),
+				'title' => esc_html( $state['title'] ),
 				'href'  => Admin\Menu::url(),
-				'meta'  => array( 'class' => Settings::OFF === $mode ? 'is-off' : 'is-on' ),
+				'meta'  => array( 'class' => $state['closed'] ? 'is-on' : 'is-off' ),
 			)
 		);
-		if ( $forced ) {
+		if ( null === $state['toggle'] ) {
 			$bar->add_node(
 				array(
 					'parent' => 'jcore-tulossa',
@@ -83,7 +99,7 @@ final class Admin_Bar {
 			array(
 				'parent' => 'jcore-tulossa',
 				'id'     => 'jcore-tulossa-toggle',
-				'title'  => Settings::OFF === $mode ? esc_html__( 'Close the site (coming soon)', 'jcore-tulossa' ) : esc_html__( 'Open the site', 'jcore-tulossa' ),
+				'title'  => esc_html( $state['toggle'] ),
 				'href'   => wp_nonce_url( admin_url( 'admin-post.php?action=' . self::ACTION ), self::ACTION ),
 			)
 		);
