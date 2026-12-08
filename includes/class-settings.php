@@ -49,7 +49,8 @@ final class Settings {
 	 * - capability: logged-in users with it see the real site.
 	 * - launch:     when the site opens by itself, local time "Y-m-d\TH:i", or ''.
 	 * - ips:        addresses and CIDR ranges that see the real site, one per line.
-	 * - paths:      paths that stay reachable, one per line, with everything below them.
+	 * - paths:      pages that stay open, one per line, with the pages below them; a path
+	 *               under /wp-json keeps those REST routes open.
 	 * - since:      when the site was last closed (Unix time), for Site Health.
 	 */
 	private const DEFAULTS = array(
@@ -95,6 +96,16 @@ final class Settings {
 		if ( $old['launch'] !== $settings['launch'] ) {
 			Launch::schedule();
 		}
+		if ( $old['mode'] !== $settings['mode'] ) {
+			/**
+			 * The mode setting changed (the site closed, opened, or switched between coming
+			 * soon and maintenance). Gate empties the known page caches here.
+			 *
+			 * @param string $mode The new mode.
+			 * @param string $old  The mode before.
+			 */
+			do_action( 'jcore_tulossa_mode_changed', (string) $settings['mode'], (string) $old['mode'] );
+		}
 
 		return $settings;
 	}
@@ -129,7 +140,9 @@ final class Settings {
 
 	/**
 	 * The mode forced by the `JCORE_TULOSSA_MODE` constant (wp-config.php), or null. Lets an
-	 * environment stay closed (staging) or open whatever the setting says.
+	 * environment stay closed (staging) or open whatever the setting says. A value that isn't
+	 * a mode ("coming-soon", a typo) closes the site as coming soon: a staging site meant to be
+	 * closed must not end up open.
 	 *
 	 * @return string|null
 	 */
@@ -139,7 +152,7 @@ final class Settings {
 		}
 		$mode = (string) constant( 'JCORE_TULOSSA_MODE' );
 
-		return in_array( $mode, self::MODES, true ) ? $mode : null;
+		return in_array( $mode, self::MODES, true ) ? $mode : self::COMING_SOON;
 	}
 
 	/**

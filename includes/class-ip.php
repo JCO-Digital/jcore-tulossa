@@ -29,7 +29,17 @@ final class Ip {
 	}
 
 	/**
-	 * Whether a rule is an address or a CIDR range with a prefix length that fits it.
+	 * The shortest prefix a range may have, by address length in bytes: /8 for IPv4, /16 for
+	 * IPv6. Anything wider ("0.0.0.0/0", "::/0") would let most of the internet in.
+	 */
+	private const MIN_PREFIX = array(
+		4  => 8,
+		16 => 16,
+	);
+
+	/**
+	 * Whether a rule is an address or a CIDR range with a prefix length that fits it, and is
+	 * no wider than MIN_PREFIX allows.
 	 *
 	 * @param string $rule The rule.
 	 *
@@ -45,7 +55,7 @@ final class Ip {
 			return true;
 		}
 
-		return ctype_digit( $parts[1] ) && (int) $parts[1] <= strlen( $net ) * 8;
+		return ctype_digit( $parts[1] ) && (int) $parts[1] <= strlen( $net ) * 8 && (int) $parts[1] >= self::MIN_PREFIX[ strlen( $net ) ];
 	}
 
 	/**
@@ -95,7 +105,8 @@ final class Ip {
 		}
 		$length = strlen( $addr ) * 8;
 		$bits   = null === $bits ? $length : $bits;
-		if ( $bits < 0 || $bits > $length ) {
+		// A range wider than valid_rule() allows never matches, also if it was stored before.
+		if ( $bits < self::MIN_PREFIX[ strlen( $addr ) ] || $bits > $length ) {
 			return false;
 		}
 		$bytes = intdiv( $bits, 8 );

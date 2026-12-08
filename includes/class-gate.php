@@ -19,21 +19,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Gate {
 
 	/**
-	 * Paths that always reach WordPress itself: the admin, logging in, the REST API, cron and
-	 * the files browsers and crawlers ask for. Most of them never reach template_redirect
-	 * anyway; they are listed so a path rule can't shut them out by accident.
-	 */
-	private const ALWAYS = array(
-		'/wp-admin',
-		'/wp-login.php',
-		'/wp-json',
-		'/wp-cron.php',
-		'/xmlrpc.php',
-		'/robots.txt',
-		'/favicon.ico',
-	);
-
-	/**
 	 * Query argument of the administrators' preview.
 	 */
 	public const PREVIEW_ARG = 'jcore-tulossa-preview';
@@ -46,41 +31,45 @@ final class Gate {
 	 */
 	public static function register(): void {
 		add_action( 'template_redirect', array( self::class, 'maybe_close' ), 0 );
-		// No sitemaps while closed: core's (wp-sitemap.xml) and Yoast's (sitemap_index.xml).
+		// No sitemaps while closed: core's (wp-sitemap.xml) and Yoast's (sitemap_index.xml,
+		// switched on by its own option; Yoast serves it before template_redirect).
 		add_filter( 'wp_sitemaps_enabled', array( self::class, 'sitemaps_enabled' ) );
-		add_filter( 'wpseo_enable_xml_sitemap', array( self::class, 'sitemaps_enabled' ) );
+		add_filter( 'option_wpseo', array( self::class, 'yoast_sitemap_off' ) );
 		// The REST API would hand out the closed site's content (posts, pages, media, users).
-		add_filter( 'rest_pre_dispatch', array( self::class, 'rest_closed' ), 10, 3 );
+		add_filter( 'rest_dispatch_request', array( self::class, 'rest_closed' ), 10, 3 );
+		// Pages kept by a page cache while the site was open must go when it closes, and the
+		// placeholder when it opens.
+		add_action( 'jcore_tulossa_mode_changed', array( self::class, 'purge_page_caches' ) );
 	}
 
 	/**
-	 * REST namespaces that serve the site's content, closed to visitors while the site is.
-	 */
-	private const REST_CONTENT = array( '/wp/v2', '/oembed/1.0' );
-
-	/**
-	 * While the site is closed, a visitor who isn't logged in and isn't let through gets no
-	 * content from the REST API (core's wp/v2 and oEmbed routes). Logged-in users keep it:
-	 * the editor runs on it, and WordPress checks their own permissions. A route under one of
-	 * the open paths ("/wp-json/wp/v2/...") stays open.
+	 * While the site is closed, the REST API answers only those who see the site: anyone let
+	 * through (Gate::let_through()), logged-in users who can edit (the editor runs on the
+	 * API, and WordPress checks their own permissions), and routes under an open path
+	 * ("/wp-json/jcore-kauppa" for a shop's callbacks). Every namespace is closed, not just
+	 * core's, so no plugin's public API hands out the site.
+	 *
+	 * Runs once WordPress has matched the route (its own matching ignores letter case), just
+	 * before the callback, so "/WP/V2/posts" is the same route as "/wp/v2/posts" here.
 	 *
 	 * @param mixed            $result  A response already decided, or null.
-	 * @param \WP_REST_Server  $server  The REST server.
 	 * @param \WP_REST_Request $request The request.
+	 * @param string           $route   The matched route's pattern.
 	 *
 	 * @return mixed
 	 */
-	public static function rest_closed( $result, $server, $request ) {
-		if ( null !== $result || ! Settings::is_closed() || is_user_logged_in() ) {
+	public static function rest_closed( $result, $request, $route ) {
+		if ( null !== $result || ! Settings::is_closed() ) {
 			return $result;
 		}
-		$route = '/' . ltrim( (string) $request->get_route(), '/' );
-		$match = static fn( string $prefix ): bool => $route === $prefix || str_starts_with( $route, $prefix . '/' );
-		if ( ! array_filter( self::REST_CONTENT, $match ) ) {
+		if ( ( is_user_logged_in() && current_user_can( 'edit_posts' ) ) || self::let_through() ) {
 			return $result;
 		}
-		if ( self::matches_any( '/wp-json' . $route, Settings::lines( 'paths' ) ) || self::let_through() ) {
-			return $result;
+		$rules = array_map( 'strtolower', Settings::lines( 'paths' ) );
+		foreach ( array( (string) $request->get_route(), (string) $route ) as $path ) {
+			if ( self::matches_any( '/wp-json/' . ltrim( strtolower( $path ), '/' ), $rules ) ) {
+				return $result;
+			}
 		}
 
 		return new \WP_Error(
@@ -88,6 +77,44 @@ final class Gate {
 			__( 'The site is not open yet.', 'jcore-tulossa' ),
 			array( 'status' => rest_authorization_required_code() )
 		);
+	}
+
+	/**
+	 * Yoast's XML sitemaps off while the site is closed.
+	 *
+	 * @param mixed $options Yoast's main options.
+	 *
+	 * @return mixed
+	 */
+	public static function yoast_sitemap_off( $options ) {
+		if ( is_array( $options ) && Settings::is_closed() ) {
+			$options['enable_xml_sitemap'] = false;
+		}
+
+		return $options;
+	}
+
+	/**
+	 * Empties the page caches the plugin knows (SpinupWP, WP Rocket, LiteSpeed, W3 Total Cache,
+	 * WP Super Cache) when the mode changes. Hosts with their own cache hook in on
+	 * `jcore_tulossa_mode_changed`.
+	 *
+	 * @return void
+	 */
+	public static function purge_page_caches(): void {
+		if ( function_exists( 'spinupwp_purge_site' ) ) {
+			spinupwp_purge_site();
+		}
+		if ( function_exists( 'rocket_clean_domain' ) ) {
+			rocket_clean_domain();
+		}
+		if ( function_exists( 'w3tc_flush_all' ) ) {
+			w3tc_flush_all();
+		}
+		if ( function_exists( 'wp_cache_clear_cache' ) ) {
+			wp_cache_clear_cache();
+		}
+		do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's own hook.
 	}
 
 	/**
@@ -180,11 +207,35 @@ final class Gate {
 		if ( is_robots() || is_favicon() ) {
 			return false;
 		}
-		if ( self::reachable( self::path(), Settings::lines( 'paths' ) ) ) {
+		if ( self::open_page( Settings::lines( 'paths' ) ) ) {
 			return false;
 		}
 
 		return ! self::let_through();
+	}
+
+	/**
+	 * Whether the request is a page or post under one of the open paths. Only a single page or
+	 * post, at its own address: WordPress builds a page from the query string as well as the
+	 * path, so "/privacy-policy/?s=x", "?feed=rss2" or "?p=12" under an open path would
+	 * otherwise show the site's search, feeds or other posts. Both the requested path and the
+	 * page's own permalink must be under the rule.
+	 *
+	 * @param string[] $rules The open paths in the settings.
+	 *
+	 * @return bool
+	 */
+	public static function open_page( array $rules ): bool {
+		if ( ! $rules || ! is_singular() || is_feed() || is_search() || is_embed() || is_preview() ) {
+			return false;
+		}
+		$object = get_queried_object();
+		if ( ! $object instanceof \WP_Post ) {
+			return false;
+		}
+		$permalink = self::relative( (string) wp_parse_url( (string) get_permalink( $object ), PHP_URL_PATH ) );
+
+		return self::matches_any( self::path(), $rules ) && self::matches_any( $permalink, $rules );
 	}
 
 	/**
@@ -210,19 +261,6 @@ final class Gate {
 		 * @param string $ip      The visitor's address.
 		 */
 		return ( '' !== $ip && Ip::allowed( $ip, Settings::lines( 'ips' ) ) ) || (bool) apply_filters( 'jcore_tulossa_let_through', false, $ip );
-	}
-
-	/**
-	 * Whether a path stays reachable: one of WordPress's own, or one of the paths in the
-	 * settings.
-	 *
-	 * @param string   $path  The request's path, from the site's root, starting with "/".
-	 * @param string[] $rules The paths in the settings.
-	 *
-	 * @return bool
-	 */
-	public static function reachable( string $path, array $rules ): bool {
-		return self::matches_any( $path, array_merge( self::ALWAYS, $rules ) );
 	}
 
 	/**
@@ -260,10 +298,24 @@ final class Gate {
 	 * @return string
 	 */
 	public static function path(): string {
-		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
-		$path = (string) wp_parse_url( $uri, PHP_URL_PATH );
+		// Cut at "?" rather than parsing it as a URL: "//x/page" is a path here, not a host.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only compared with the open paths, never output.
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '/';
+
+		return self::relative( (string) strtok( $uri, '?#' ) );
+	}
+
+	/**
+	 * A path from the server's root as a path from the site's root (a site in a subfolder
+	 * drops the folder), starting with "/".
+	 *
+	 * @param string $path The path.
+	 *
+	 * @return string
+	 */
+	private static function relative( string $path ): string {
 		$home = rtrim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' );
-		if ( '' !== $home && str_starts_with( $path, $home ) ) {
+		if ( '' !== $home && ( $path === $home || str_starts_with( $path, $home . '/' ) ) ) {
 			$path = substr( $path, strlen( $home ) );
 		}
 
@@ -300,6 +352,30 @@ final class Gate {
 	}
 
 	/**
+	 * Makes the page tell nothing about the address that was asked for: the main query is
+	 * emptied (no post title, IDs or body classes of the hidden post), and the head's links to
+	 * the post (canonical, shortlink, its feed, REST and oEmbed) and Yoast's meta are dropped.
+	 *
+	 * @return void
+	 */
+	private static function forget_request(): void {
+		global $wp_query, $wp_the_query, $post;
+		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- Emptying the main query on purpose.
+		$wp_the_query = new \WP_Query();
+		$wp_query     = $wp_the_query;
+		$post         = null;
+		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
+		foreach ( array( 'rel_canonical', 'wp_shortlink_wp_head', 'feed_links', 'feed_links_extra', 'rest_output_link_wp_head', 'wp_oembed_add_discovery_links', 'adjacent_posts_rel_link_wp_head' ) as $callback ) {
+			$priority = has_action( 'wp_head', $callback );
+			if ( false !== $priority ) {
+				remove_action( 'wp_head', $callback, (int) $priority );
+			}
+		}
+		add_filter( 'wpseo_frontend_presenters', '__return_empty_array' );
+		add_filter( 'wpseo_json_ld_output', '__return_false' );
+	}
+
+	/**
 	 * Sends the page and stops.
 	 *
 	 * @param string $mode coming_soon or maintenance.
@@ -310,6 +386,8 @@ final class Gate {
 		$response = self::response( $mode, Settings::launch_timestamp() );
 		nocache_headers();
 		status_header( $response['status'] );
+		// HTML, also where the request was for a feed or a sitemap.
+		header( 'Content-Type: text/html; charset=' . get_option( 'blog_charset' ) );
 		foreach ( $response['headers'] as $name => $value ) {
 			header( $name . ': ' . $value );
 		}
@@ -327,6 +405,8 @@ final class Gate {
 				return $parts;
 			}
 		);
+
+		self::forget_request();
 
 		/**
 		 * Fires before the coming soon or maintenance page is sent.

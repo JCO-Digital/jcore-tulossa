@@ -35,7 +35,9 @@ $units = array(
 	echo get_block_wrapper_attributes(
 		array(
 			'class'                     => 'jcore-tulossa-countdown',
-			'data-jcore-tulossa-launch' => (string) ( $launch * 1000 ),
+			// Seconds left by the server's clock: the visitor's clock may be wrong.
+			'data-jcore-tulossa-left'   => (string) $left,
+			'data-jcore-tulossa-launch' => (string) $launch,
 		)
 	);
 	?>

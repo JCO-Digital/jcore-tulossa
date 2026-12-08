@@ -93,7 +93,7 @@ export default function Access( { settings, onChange } ) {
 					__nextHasNoMarginBottom
 					label={ __( 'Open paths', 'jcore-tulossa' ) }
 					help={ __(
-						'One per line, each with everything below it: /privacy-policy keeps that page open, /wp-json/jcore-kauppa a plugin’s callbacks. The admin and login are always open; the REST API’s content routes only to those who see the site.',
+						'One per line, with the pages below it: /privacy-policy keeps that page open, /wp-json/jcore-kauppa a plugin’s REST callbacks. Search, feeds and the front page stay closed. The admin and login are always open; the REST API only to those who see the site.',
 						'jcore-tulossa'
 					) }
 					rows={ 4 }

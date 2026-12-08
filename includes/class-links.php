@@ -24,12 +24,20 @@ final class Links {
 	public const OPTION = 'jcore_tulossa_links';
 
 	/**
+	 * Option holding when each link was last used: id => Unix time. Kept apart from the links
+	 * so a visit never rewrites the links themselves: a visit at the moment an administrator
+	 * revokes a link can't bring it back.
+	 */
+	public const USED_OPTION = 'jcore_tulossa_links_used';
+
+	/**
 	 * The query argument a link carries.
 	 */
 	public const QUERY_ARG = 'tulossa';
 
 	/**
-	 * The cookie set by a link: "id|expires|signature".
+	 * The cookie set by a link: "id|expires|signature". On a multisite network the site's ID
+	 * is added to the name (cookie_name()).
 	 */
 	public const COOKIE = 'jcore_tulossa_preview';
 
@@ -54,13 +62,14 @@ final class Links {
 	 */
 	public static function all(): array {
 		$links = array();
+		$used  = self::used();
 		foreach ( self::stored() as $id => $link ) {
 			$links[] = array(
 				'id'        => (string) $id,
 				'name'      => (string) $link['name'],
 				'created'   => (int) $link['created'],
 				'expires'   => (int) $link['expires'],
-				'last_used' => (int) $link['last_used'],
+				'last_used' => max( (int) ( $link['last_used'] ?? 0 ), (int) ( $used[ $id ] ?? 0 ) ),
 				'expired'   => self::is_expired( $link ),
 			);
 		}
@@ -165,7 +174,7 @@ final class Links {
 		if ( $id ) {
 			$cookie = self::cookie_value( $id );
 			setcookie(
-				self::COOKIE,
+				self::cookie_name(),
 				$cookie['value'],
 				array(
 					'expires'  => $cookie['expires'],
@@ -176,7 +185,7 @@ final class Links {
 					'samesite' => 'Lax',
 				)
 			);
-			$_COOKIE[ self::COOKIE ] = $cookie['value'];
+			$_COOKIE[ self::cookie_name() ] = $cookie['value'];
 			self::touch( $id );
 		}
 		// The redirect carries the cookie: no cache may keep it and hand it to others.
@@ -202,7 +211,7 @@ final class Links {
 		$payload = $id . '|' . $expires;
 
 		return array(
-			'value'   => $payload . '|' . hash_hmac( 'sha256', $payload, wp_salt( 'auth' ) ),
+			'value'   => $payload . '|' . self::sign( $payload ),
 			'expires' => $expires,
 		);
 	}
@@ -217,14 +226,15 @@ final class Links {
 	 */
 	public static function has_valid_cookie( ?string $value = null ): bool {
 		if ( null === $value ) {
-			$value = isset( $_COOKIE[ self::COOKIE ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ self::COOKIE ] ) ) : '';
+			$name  = self::cookie_name();
+			$value = isset( $_COOKIE[ $name ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ $name ] ) ) : '';
 		}
 		$parts = explode( '|', $value );
 		if ( 3 !== count( $parts ) ) {
 			return false;
 		}
 		list( $id, $expires, $signature ) = $parts;
-		if ( ! hash_equals( hash_hmac( 'sha256', $id . '|' . $expires, wp_salt( 'auth' ) ), $signature ) ) {
+		if ( ! hash_equals( self::sign( $id . '|' . $expires ), $signature ) ) {
 			return false;
 		}
 		if ( (int) $expires < time() ) {
@@ -244,10 +254,24 @@ final class Links {
 	 */
 	private static function touch( string $id ): void {
 		$links = self::stored();
-		if ( isset( $links[ $id ] ) && time() - (int) $links[ $id ]['last_used'] > HOUR_IN_SECONDS ) {
-			$links[ $id ]['last_used'] = time();
-			update_option( self::OPTION, $links, false );
+		$used  = self::used();
+		if ( isset( $links[ $id ] ) && time() - (int) ( $used[ $id ] ?? 0 ) > HOUR_IN_SECONDS ) {
+			// Only ids that still have a link: no record grows for revoked ones.
+			$used        = array_intersect_key( $used, $links );
+			$used[ $id ] = time();
+			update_option( self::USED_OPTION, $used, false );
 		}
+	}
+
+	/**
+	 * When each link was last used.
+	 *
+	 * @return array<string, int>
+	 */
+	private static function used(): array {
+		$used = get_option( self::USED_OPTION, array() );
+
+		return is_array( $used ) ? $used : array();
 	}
 
 	/**
@@ -259,6 +283,28 @@ final class Links {
 	 */
 	private static function is_expired( array $link ): bool {
 		return (int) $link['expires'] > 0 && (int) $link['expires'] < time();
+	}
+
+	/**
+	 * The cookie's name: on a multisite network one per site, so a client can hold preview
+	 * links to several sites at once (on a subdirectory network they share the cookie path).
+	 *
+	 * @return string
+	 */
+	public static function cookie_name(): string {
+		return is_multisite() ? self::COOKIE . '_' . get_current_blog_id() : self::COOKIE;
+	}
+
+	/**
+	 * A cookie's signature. Signs the site's ID too, so a cookie is only ever valid on the
+	 * site that set it, and is kept apart from the token hashes by its "cookie|" prefix.
+	 *
+	 * @param string $payload "id|expires".
+	 *
+	 * @return string
+	 */
+	private static function sign( string $payload ): string {
+		return hash_hmac( 'sha256', 'cookie|' . get_current_blog_id() . '|' . $payload, wp_salt( 'auth' ) );
 	}
 
 	/**
