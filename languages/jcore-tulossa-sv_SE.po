@@ -1,0 +1,487 @@
+# Copyright (C) 2026 J&Co Digital Oy
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: JCORE Tulossa 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/jcore-tulossa\n"
+"POT-Creation-Date: 2026-12-08T09:34:17+00:00\n"
+"PO-Revision-Date: 2026-12-08 12:00+0200\n"
+"Last-Translator: J&Co Digital Oy\n"
+"Language-Team: Swedish\n"
+"Language: sv_SE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: jcore-tulossa\n"
+
+#. Plugin Name of the plugin
+#: jcore-tulossa.php:3 includes/admin/class-menu.php:60
+#: includes/admin/class-menu.php:61 build/admin.js:6
+msgid "JCORE Tulossa"
+msgstr "JCORE Tulossa"
+
+#. Plugin URI of the plugin
+#: jcore-tulossa.php:4
+msgid "https://github.com/JCO-Digital/jcore-tulossa"
+msgstr ""
+
+#. Description of the plugin
+#: jcore-tulossa.php:5
+msgid "Coming soon and maintenance mode for JCORE sites: the theme's own page, client preview links and a scheduled launch."
+msgstr "Kommer snart- och underhållsläge för JCORE-webbplatser: temats egen sida, förhandsvisningslänkar för kunder och schemalagd lansering."
+
+#. Author of the plugin
+#: jcore-tulossa.php:10
+msgid "J&Co Digital Oy"
+msgstr ""
+
+#. Author URI of the plugin
+#: jcore-tulossa.php:11
+msgid "https://jco.fi"
+msgstr ""
+
+#: build/tulossa-countdown/render.php:26 build/tulossa-countdown/index.js:1
+msgid "days"
+msgstr "dagar"
+
+#: build/tulossa-countdown/render.php:27 build/tulossa-countdown/index.js:1
+msgid "hours"
+msgstr "timmar"
+
+#: build/tulossa-countdown/render.php:28 build/tulossa-countdown/index.js:1
+msgid "minutes"
+msgstr "minuter"
+
+#: build/tulossa-countdown/render.php:29 build/tulossa-countdown/index.js:1
+msgid "seconds"
+msgstr "sekunder"
+
+#. translators: %s: date and time the site opens, e.g. 1 March 2027 9:00.
+#: build/tulossa-countdown/render.php:56
+#, php-format
+msgid "Opens on %s."
+msgstr "Öppnar %s."
+
+#: includes/class-admin-bar.php:44
+msgid "Off"
+msgstr "Av"
+
+#: includes/class-admin-bar.php:45 includes/class-content.php:276
+#: includes/class-gate.php:402 includes/class-templates.php:50
+msgid "Coming soon"
+msgstr "Kommer snart"
+
+#: includes/class-admin-bar.php:46
+msgid "Maintenance"
+msgstr "Underhåll"
+
+#. translators: %s: the mode, e.g. Coming soon.
+#: includes/class-admin-bar.php:62
+#, php-format
+msgid "Tulossa: %s"
+msgstr "Tulossa: %s"
+
+#: includes/class-admin-bar.php:64
+msgid "Close the site (coming soon)"
+msgstr "Stäng webbplatsen (kommer snart)"
+
+#: includes/class-admin-bar.php:64
+msgid "Open the site"
+msgstr "Öppna webbplatsen"
+
+#: includes/class-admin-bar.php:93
+msgid "Set in wp-config.php (JCORE_TULOSSA_MODE)"
+msgstr "Inställt i wp-config.php (JCORE_TULOSSA_MODE)"
+
+#: includes/class-admin-bar.php:129
+msgid "Sorry, you are not allowed to do that."
+msgstr "Du har inte behörighet att göra det."
+
+#: includes/class-content.php:276 includes/class-gate.php:402
+#: includes/class-templates.php:54
+msgid "Under maintenance"
+msgstr "Under underhåll"
+
+#: includes/class-content.php:287
+msgid "The site is being updated and will be back shortly. Thank you for your patience."
+msgstr "Webbplatsen uppdateras och är snart tillbaka. Tack för ditt tålamod."
+
+#: includes/class-content.php:288
+msgid "We are putting the finishing touches to the site. Welcome back soon!"
+msgstr "Vi lägger sista handen vid webbplatsen. Välkommen tillbaka snart!"
+
+#: includes/class-gate.php:77
+msgid "The site is not open yet."
+msgstr "Webbplatsen är inte öppen ännu."
+
+#: includes/class-health.php:44 includes/class-health.php:62
+msgid "The site is open to visitors"
+msgstr "Webbplatsen är öppen för besökare"
+
+#: includes/class-health.php:48 includes/class-health.php:95
+msgid "Search engines may index the open site"
+msgstr "Sökmotorer får indexera den öppna webbplatsen"
+
+#: includes/class-health.php:62
+msgid "Visitors see the site."
+msgstr "Besökarna ser webbplatsen."
+
+#: includes/class-health.php:69
+msgid "The launch time has passed, but the site is still closed. JCORE_TULOSSA_MODE in wp-config.php keeps it closed."
+msgstr "Lanseringstiden har passerat, men webbplatsen är fortfarande stängd. JCORE_TULOSSA_MODE i wp-config.php håller den stängd."
+
+#. translators: %d: number of days.
+#: includes/class-health.php:72
+#, php-format
+msgid "The site has been closed for more than %d days, with no launch time set."
+msgstr "Webbplatsen har varit stängd i mer än %d dagar utan någon lanseringstid."
+
+#: includes/class-health.php:81
+msgid "The site is still closed to visitors"
+msgstr "Webbplatsen är fortfarande stängd för besökare"
+
+#: includes/class-health.php:83
+msgid "Open the Tulossa settings"
+msgstr "Öppna Tulossa-inställningarna"
+
+#: includes/class-health.php:95
+msgid "Search engines are allowed to index the site."
+msgstr "Sökmotorer får indexera webbplatsen."
+
+#: includes/class-health.php:104
+msgid "The site is open, but search engines are asked not to index it"
+msgstr "Webbplatsen är öppen, men sökmotorer ombeds att inte indexera den"
+
+#: includes/class-health.php:105
+msgid "\"Discourage search engines from indexing this site\" is still on in Settings → Reading, though the site is open. Turn it off once the site has launched."
+msgstr "”Be sökmotorer att inte indexera denna webbplats” är fortfarande på under Inställningar → Läsa, fast webbplatsen är öppen. Stäng av det när webbplatsen har lanserats."
+
+#: includes/class-health.php:106
+msgid "Reading settings"
+msgstr "Läsinställningar"
+
+#: includes/class-health.php:125
+msgid "Tulossa"
+msgstr "Tulossa"
+
+#: includes/class-plugin.php:191
+msgid "Settings"
+msgstr "Inställningar"
+
+#: includes/class-templates.php:51
+msgid "What visitors see while the site is closed as coming soon (JCORE Tulossa). The content is the \"tulossa\" Global Content."
+msgstr "Det besökarna ser när webbplatsen är stängd som kommer snart (JCORE Tulossa). Innehållet är Global Content-inlägget ”tulossa”."
+
+#: includes/class-templates.php:55
+msgid "What visitors see while the site is closed for maintenance (JCORE Tulossa). The content is the \"tulossa-maintenance\" Global Content."
+msgstr "Det besökarna ser när webbplatsen är stängd för underhåll (JCORE Tulossa). Innehållet är Global Content-inlägget ”tulossa-maintenance”."
+
+#: includes/rest/class-links-controller.php:83
+msgid "Give the link a name."
+msgstr "Ge länken ett namn."
+
+#: includes/rest/class-links-controller.php:104
+msgid "No such link."
+msgstr "Länken finns inte."
+
+#: includes/rest/class-settings-controller.php:96
+msgid "The launch time is not a valid date and time."
+msgstr "Lanseringstiden är inte ett giltigt datum och klockslag."
+
+#: includes/rest/class-settings-controller.php:99
+msgid "The launch time must be in the future."
+msgstr "Lanseringstiden måste vara i framtiden."
+
+#. translators: %s: the invalid lines, comma separated.
+#: includes/rest/class-settings-controller.php:114
+#, php-format
+msgid "Not an IP address or range: %s"
+msgstr "Inte en IP-adress eller ett adressintervall: %s"
+
+#: build/admin.js:1
+msgid "Administrators"
+msgstr "Administratörer"
+
+#: build/admin.js:1
+msgid "Editors and up"
+msgstr "Redaktörer och uppåt"
+
+#: build/admin.js:1
+msgid "Contributors and up"
+msgstr "Medarbetare och uppåt"
+
+#: build/admin.js:1
+msgid "Every logged-in user"
+msgstr "Alla inloggade användare"
+
+#: build/admin.js:1
+msgid "Who sees the site"
+msgstr "Vem ser webbplatsen"
+
+#: build/admin.js:1
+msgid "Logged-in users"
+msgstr "Inloggade användare"
+
+#: build/admin.js:1
+msgid "These users see the real site while it is closed. Others see the page."
+msgstr "Dessa användare ser den riktiga webbplatsen medan den är stängd. Andra ser sidan."
+
+#: build/admin.js:1
+msgid "IP addresses"
+msgstr "IP-adresser"
+
+#: build/admin.js:1
+msgid "One per line: an address (192.0.2.5) or a range (192.0.2.0/24, 2001:db8::/32). Visitors from these see the real site."
+msgstr "En per rad: en adress (192.0.2.5) eller ett intervall (192.0.2.0/24, 2001:db8::/32). Besökare från dessa ser den riktiga webbplatsen."
+
+#. translators: %s: the user's IP address.
+#: build/admin.js:2
+msgid "Add your address (%s)"
+msgstr "Lägg till din adress (%s)"
+
+#: build/admin.js:2
+msgid "Open paths"
+msgstr "Öppna sökvägar"
+
+#: build/admin.js:2
+msgid "One per line, with the pages below it: /privacy-policy keeps that page open, /wp-json/jcore-kauppa a plugin’s REST callbacks. Search, feeds and the front page stay closed. The admin and login are always open; the REST API only to those who see the site."
+msgstr "En per rad, med sidorna under den: /privacy-policy håller den sidan öppen, /wp-json/jcore-kauppa ett tilläggs REST-återanrop. Sökning, flöden och startsidan förblir stängda. Adminpanelen och inloggningen är alltid öppna; REST API:t bara för dem som ser webbplatsen."
+
+#: build/admin.js:2
+msgid "Expired"
+msgstr "Har gått ut"
+
+#: build/admin.js:2
+msgid "Never"
+msgstr "Aldrig"
+
+#: build/admin.js:2
+msgid "Could not copy. The link is selected: copy it with Ctrl+C or Cmd+C."
+msgstr "Kunde inte kopiera. Länken är markerad: kopiera den med Ctrl+C eller Cmd+C."
+
+#: build/admin.js:2
+msgid "7 days"
+msgstr "7 dagar"
+
+#: build/admin.js:2
+msgid "30 days"
+msgstr "30 dagar"
+
+#: build/admin.js:2
+msgid "90 days"
+msgstr "90 dagar"
+
+#: build/admin.js:2
+msgid "Until revoked"
+msgstr "Tills den återkallas"
+
+#: build/admin.js:2
+msgid "Preview links"
+msgstr "Förhandsvisningslänkar"
+
+#: build/admin.js:2
+msgid "A preview link lets someone without an account, such as a client, see the real site while it is closed. Their browser remembers it for up to 30 days, or until the link expires or is revoked."
+msgstr "Med en förhandsvisningslänk kan någon utan konto, till exempel en kund, se den riktiga webbplatsen medan den är stängd. Webbläsaren kommer ihåg den i upp till 30 dagar, eller tills länken går ut eller återkallas."
+
+#: build/admin.js:2
+msgid "Who is it for"
+msgstr "Vem är den till"
+
+#: build/admin.js:2
+msgid "Works for"
+msgstr "Giltig i"
+
+#: build/admin.js:2
+msgid "Create link"
+msgstr "Skapa länk"
+
+#: build/admin.js:2
+msgid "Copy the link now: it is not shown again."
+msgstr "Kopiera länken nu: den visas inte igen."
+
+#: build/admin.js:2
+msgid "Link copied."
+msgstr "Länken kopierad."
+
+#: build/admin.js:2
+msgid "Copied"
+msgstr "Kopierad"
+
+#: build/admin.js:2
+msgid "Copy"
+msgstr "Kopiera"
+
+#: build/admin.js:2
+msgid "For"
+msgstr "För"
+
+#: build/admin.js:2
+msgid "Created"
+msgstr "Skapad"
+
+#: build/admin.js:2
+msgid "Expires"
+msgstr "Går ut"
+
+#: build/admin.js:2
+msgid "Last used"
+msgstr "Senast använd"
+
+#: build/admin.js:2
+msgid "Actions"
+msgstr "Åtgärder"
+
+#: build/admin.js:2
+msgid "Revoke this link? Anyone using it sees the page again."
+msgstr "Återkalla länken? De som använder den ser sidan igen."
+
+#. translators: %s: who the link is for.
+#: build/admin.js:3
+msgid "Revoke the link for %s"
+msgstr "Återkalla länken för %s"
+
+#: build/admin.js:3
+msgid "Revoke"
+msgstr "Återkalla"
+
+#: build/admin.js:3
+msgid "Off: the site is open"
+msgstr "Av: webbplatsen är öppen"
+
+#: build/admin.js:3
+msgid "Coming soon: visitors see the coming soon page"
+msgstr "Kommer snart: besökarna ser kommer snart-sidan"
+
+#: build/admin.js:3
+msgid "Maintenance: visitors see the maintenance page, search engines are asked to come back later"
+msgstr "Underhåll: besökarna ser underhållssidan, sökmotorer ombeds komma tillbaka senare"
+
+#: build/admin.js:3
+msgid "Coming soon page"
+msgstr "Kommer snart-sidan"
+
+#: build/admin.js:3
+msgid "Maintenance page"
+msgstr "Underhållssidan"
+
+#: build/admin.js:3
+msgid "Status"
+msgstr "Status"
+
+#. translators: %s: the mode, e.g. maintenance.
+#: build/admin.js:4
+msgid "JCORE_TULOSSA_MODE in wp-config.php sets the mode to \"%s\" in this environment. The setting below is used where the constant is not set."
+msgstr "JCORE_TULOSSA_MODE i wp-config.php ställer in läget ”%s” i den här miljön. Inställningen nedan används där konstanten inte är satt."
+
+#: build/admin.js:4
+msgid "Mode"
+msgstr "Läge"
+
+#: build/admin.js:4
+msgid "Saving opens the site to everyone."
+msgstr "När du sparar öppnas webbplatsen för alla."
+
+#: build/admin.js:4
+msgid "Launch time"
+msgstr "Lanseringstid"
+
+#. translators: %s: the site's time zone, e.g. Europe/Helsinki.
+#: build/admin.js:5
+msgid "The site opens by itself at this time (%s). The countdown block counts down to it. Leave empty to open the site by hand."
+msgstr "Webbplatsen öppnas av sig själv vid den här tiden (%s). Nedräkningsblocket räknar ner till den. Lämna tomt för att öppna webbplatsen för hand."
+
+#. translators: %s: the launch time.
+#: build/admin.js:6
+msgid "Launch time: %s. Change"
+msgstr "Lanseringstid: %s. Ändra"
+
+#: build/admin.js:6
+msgid "Launch time: not set. Set launch time"
+msgstr "Lanseringstid: inte inställd. Ställ in lanseringstid"
+
+#: build/admin.js:6
+msgid "Set launch time"
+msgstr "Ställ in lanseringstid"
+
+#: build/admin.js:6
+msgid "Clear the launch time"
+msgstr "Rensa lanseringstiden"
+
+#: build/admin.js:6
+msgid "Clear"
+msgstr "Rensa"
+
+#: build/admin.js:6
+msgid "The page"
+msgstr "Sidan"
+
+#: build/admin.js:6
+msgid "The content of each page is a Global Content post (tulossa and tulossa-maintenance). Edit the text there; translate it there too on a multilingual site."
+msgstr "Innehållet på varje sida är ett Global Content-inlägg (tulossa och tulossa-maintenance). Redigera texten där; översätt den där också på en flerspråkig webbplats."
+
+#: build/admin.js:6
+msgid "Activate JCORE Maailma to edit the pages’ content as Global Content. Until then they show a default text."
+msgstr "Aktivera JCORE Maailma för att redigera sidornas innehåll som Global Content. Tills dess visar de en standardtext."
+
+#: build/admin.js:6
+msgid "Preview"
+msgstr "Förhandsvisa"
+
+#: build/admin.js:6
+msgid "Edit content"
+msgstr "Redigera innehåll"
+
+#: build/admin.js:6
+msgid "Edit template"
+msgstr "Redigera mall"
+
+#: build/admin.js:6
+msgid "Settings saved."
+msgstr "Inställningarna sparades."
+
+#: build/admin.js:6
+msgid "Save settings"
+msgstr "Spara inställningar"
+
+#: build/admin.js:6
+msgid "Discard changes"
+msgstr "Ignorera ändringar"
+
+#: build/editor-preview.js:1
+msgid "Preview the maintenance page"
+msgstr "Förhandsvisa underhållssidan"
+
+#: build/editor-preview.js:1
+msgid "Preview the coming soon page"
+msgstr "Förhandsvisa kommer snart-sidan"
+
+#: build/tulossa-countdown/index.js:1
+msgid "Counts down to the launch time set in Settings → Tulossa. Hidden when none is set."
+msgstr "Räknar ner till lanseringstiden i Inställningar → Tulossa. Dold när ingen är inställd."
+
+#: build/tulossa-countdown/block.json
+msgctxt "block title"
+msgid "Launch countdown"
+msgstr "Nedräkning till lansering"
+
+#: build/tulossa-countdown/block.json
+msgctxt "block description"
+msgid "The time left until the site opens, from the launch time in Settings → Tulossa. Shows nothing when no launch time is set."
+msgstr "Tiden kvar tills webbplatsen öppnar, från lanseringstiden i Inställningar → Tulossa. Visar ingenting när ingen lanseringstid är inställd."
+
+#: build/tulossa-countdown/block.json
+msgctxt "block keyword"
+msgid "coming soon"
+msgstr "kommer snart"
+
+#: build/tulossa-countdown/block.json
+msgctxt "block keyword"
+msgid "launch"
+msgstr "lansering"
+
+#: build/tulossa-countdown/block.json
+msgctxt "block keyword"
+msgid "tulossa"
+msgstr "tulossa"

@@ -1,0 +1,487 @@
+# Copyright (C) 2026 J&Co Digital Oy
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: JCORE Tulossa 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/jcore-tulossa\n"
+"POT-Creation-Date: 2026-12-08T09:34:17+00:00\n"
+"PO-Revision-Date: 2026-12-08 12:00+0200\n"
+"Last-Translator: J&Co Digital Oy\n"
+"Language-Team: Finnish\n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: jcore-tulossa\n"
+
+#. Plugin Name of the plugin
+#: jcore-tulossa.php:3 includes/admin/class-menu.php:60
+#: includes/admin/class-menu.php:61 build/admin.js:6
+msgid "JCORE Tulossa"
+msgstr "JCORE Tulossa"
+
+#. Plugin URI of the plugin
+#: jcore-tulossa.php:4
+msgid "https://github.com/JCO-Digital/jcore-tulossa"
+msgstr ""
+
+#. Description of the plugin
+#: jcore-tulossa.php:5
+msgid "Coming soon and maintenance mode for JCORE sites: the theme's own page, client preview links and a scheduled launch."
+msgstr "Tulossa- ja huoltotila JCORE-sivustoille: teeman oma sivu, esikatselulinkit asiakkaille ja ajastettu julkaisu."
+
+#. Author of the plugin
+#: jcore-tulossa.php:10
+msgid "J&Co Digital Oy"
+msgstr ""
+
+#. Author URI of the plugin
+#: jcore-tulossa.php:11
+msgid "https://jco.fi"
+msgstr ""
+
+#: build/tulossa-countdown/render.php:26 build/tulossa-countdown/index.js:1
+msgid "days"
+msgstr "päivää"
+
+#: build/tulossa-countdown/render.php:27 build/tulossa-countdown/index.js:1
+msgid "hours"
+msgstr "tuntia"
+
+#: build/tulossa-countdown/render.php:28 build/tulossa-countdown/index.js:1
+msgid "minutes"
+msgstr "minuuttia"
+
+#: build/tulossa-countdown/render.php:29 build/tulossa-countdown/index.js:1
+msgid "seconds"
+msgstr "sekuntia"
+
+#. translators: %s: date and time the site opens, e.g. 1 March 2027 9:00.
+#: build/tulossa-countdown/render.php:56
+#, php-format
+msgid "Opens on %s."
+msgstr "Avautuu %s."
+
+#: includes/class-admin-bar.php:44
+msgid "Off"
+msgstr "Pois päältä"
+
+#: includes/class-admin-bar.php:45 includes/class-content.php:276
+#: includes/class-gate.php:402 includes/class-templates.php:50
+msgid "Coming soon"
+msgstr "Tulossa"
+
+#: includes/class-admin-bar.php:46
+msgid "Maintenance"
+msgstr "Huoltotila"
+
+#. translators: %s: the mode, e.g. Coming soon.
+#: includes/class-admin-bar.php:62
+#, php-format
+msgid "Tulossa: %s"
+msgstr "Tulossa: %s"
+
+#: includes/class-admin-bar.php:64
+msgid "Close the site (coming soon)"
+msgstr "Sulje sivusto (tulossa)"
+
+#: includes/class-admin-bar.php:64
+msgid "Open the site"
+msgstr "Avaa sivusto"
+
+#: includes/class-admin-bar.php:93
+msgid "Set in wp-config.php (JCORE_TULOSSA_MODE)"
+msgstr "Asetettu wp-config.php:ssä (JCORE_TULOSSA_MODE)"
+
+#: includes/class-admin-bar.php:129
+msgid "Sorry, you are not allowed to do that."
+msgstr "Sinulla ei ole oikeutta tehdä tätä."
+
+#: includes/class-content.php:276 includes/class-gate.php:402
+#: includes/class-templates.php:54
+msgid "Under maintenance"
+msgstr "Huoltokatko"
+
+#: includes/class-content.php:287
+msgid "The site is being updated and will be back shortly. Thank you for your patience."
+msgstr "Sivustoa päivitetään, ja se palaa pian. Kiitos kärsivällisyydestäsi."
+
+#: includes/class-content.php:288
+msgid "We are putting the finishing touches to the site. Welcome back soon!"
+msgstr "Viimeistelemme sivustoa. Tervetuloa pian uudelleen!"
+
+#: includes/class-gate.php:77
+msgid "The site is not open yet."
+msgstr "Sivusto ei ole vielä auki."
+
+#: includes/class-health.php:44 includes/class-health.php:62
+msgid "The site is open to visitors"
+msgstr "Sivusto on auki kävijöille"
+
+#: includes/class-health.php:48 includes/class-health.php:95
+msgid "Search engines may index the open site"
+msgstr "Hakukoneet saavat indeksoida avoimen sivuston"
+
+#: includes/class-health.php:62
+msgid "Visitors see the site."
+msgstr "Kävijät näkevät sivuston."
+
+#: includes/class-health.php:69
+msgid "The launch time has passed, but the site is still closed. JCORE_TULOSSA_MODE in wp-config.php keeps it closed."
+msgstr "Julkaisuaika on mennyt, mutta sivusto on yhä suljettu. wp-config.php:n JCORE_TULOSSA_MODE pitää sen suljettuna."
+
+#. translators: %d: number of days.
+#: includes/class-health.php:72
+#, php-format
+msgid "The site has been closed for more than %d days, with no launch time set."
+msgstr "Sivusto on ollut suljettuna yli %d päivää, eikä julkaisuaikaa ole asetettu."
+
+#: includes/class-health.php:81
+msgid "The site is still closed to visitors"
+msgstr "Sivusto on yhä suljettu kävijöiltä"
+
+#: includes/class-health.php:83
+msgid "Open the Tulossa settings"
+msgstr "Avaa Tulossa-asetukset"
+
+#: includes/class-health.php:95
+msgid "Search engines are allowed to index the site."
+msgstr "Hakukoneet saavat indeksoida sivuston."
+
+#: includes/class-health.php:104
+msgid "The site is open, but search engines are asked not to index it"
+msgstr "Sivusto on auki, mutta hakukoneita pyydetään olemaan indeksoimatta sitä"
+
+#: includes/class-health.php:105
+msgid "\"Discourage search engines from indexing this site\" is still on in Settings → Reading, though the site is open. Turn it off once the site has launched."
+msgstr "”Estä hakukoneita indeksoimasta tätä sivustoa” on yhä päällä kohdassa Asetukset → Lukeminen, vaikka sivusto on auki. Poista se käytöstä, kun sivusto on julkaistu."
+
+#: includes/class-health.php:106
+msgid "Reading settings"
+msgstr "Lukemisen asetukset"
+
+#: includes/class-health.php:125
+msgid "Tulossa"
+msgstr "Tulossa"
+
+#: includes/class-plugin.php:191
+msgid "Settings"
+msgstr "Asetukset"
+
+#: includes/class-templates.php:51
+msgid "What visitors see while the site is closed as coming soon (JCORE Tulossa). The content is the \"tulossa\" Global Content."
+msgstr "Mitä kävijät näkevät, kun sivusto on suljettu tulossa-tilaan (JCORE Tulossa). Sisältö on Global Content -julkaisu ”tulossa”."
+
+#: includes/class-templates.php:55
+msgid "What visitors see while the site is closed for maintenance (JCORE Tulossa). The content is the \"tulossa-maintenance\" Global Content."
+msgstr "Mitä kävijät näkevät, kun sivusto on suljettu huollon ajaksi (JCORE Tulossa). Sisältö on Global Content -julkaisu ”tulossa-maintenance”."
+
+#: includes/rest/class-links-controller.php:83
+msgid "Give the link a name."
+msgstr "Anna linkille nimi."
+
+#: includes/rest/class-links-controller.php:104
+msgid "No such link."
+msgstr "Linkkiä ei löydy."
+
+#: includes/rest/class-settings-controller.php:96
+msgid "The launch time is not a valid date and time."
+msgstr "Julkaisuaika ei ole kelvollinen päivämäärä ja kellonaika."
+
+#: includes/rest/class-settings-controller.php:99
+msgid "The launch time must be in the future."
+msgstr "Julkaisuajan täytyy olla tulevaisuudessa."
+
+#. translators: %s: the invalid lines, comma separated.
+#: includes/rest/class-settings-controller.php:114
+#, php-format
+msgid "Not an IP address or range: %s"
+msgstr "Ei IP-osoite eikä osoitealue: %s"
+
+#: build/admin.js:1
+msgid "Administrators"
+msgstr "Ylläpitäjät"
+
+#: build/admin.js:1
+msgid "Editors and up"
+msgstr "Päätoimittajat ja ylemmät"
+
+#: build/admin.js:1
+msgid "Contributors and up"
+msgstr "Avustajat ja ylemmät"
+
+#: build/admin.js:1
+msgid "Every logged-in user"
+msgstr "Kaikki kirjautuneet käyttäjät"
+
+#: build/admin.js:1
+msgid "Who sees the site"
+msgstr "Kuka näkee sivuston"
+
+#: build/admin.js:1
+msgid "Logged-in users"
+msgstr "Kirjautuneet käyttäjät"
+
+#: build/admin.js:1
+msgid "These users see the real site while it is closed. Others see the page."
+msgstr "Nämä käyttäjät näkevät oikean sivuston, vaikka se on suljettu. Muut näkevät sivun."
+
+#: build/admin.js:1
+msgid "IP addresses"
+msgstr "IP-osoitteet"
+
+#: build/admin.js:1
+msgid "One per line: an address (192.0.2.5) or a range (192.0.2.0/24, 2001:db8::/32). Visitors from these see the real site."
+msgstr "Yksi riville: osoite (192.0.2.5) tai osoitealue (192.0.2.0/24, 2001:db8::/32). Näistä osoitteista tulevat kävijät näkevät oikean sivuston."
+
+#. translators: %s: the user's IP address.
+#: build/admin.js:2
+msgid "Add your address (%s)"
+msgstr "Lisää oma osoitteesi (%s)"
+
+#: build/admin.js:2
+msgid "Open paths"
+msgstr "Avoimet polut"
+
+#: build/admin.js:2
+msgid "One per line, with the pages below it: /privacy-policy keeps that page open, /wp-json/jcore-kauppa a plugin’s REST callbacks. Search, feeds and the front page stay closed. The admin and login are always open; the REST API only to those who see the site."
+msgstr "Yksi riville, alasivuineen: /privacy-policy pitää sen sivun auki, /wp-json/jcore-kauppa lisäosan REST-paluukutsut. Haku, syötteet ja etusivu pysyvät suljettuina. Hallinta ja kirjautuminen ovat aina auki; REST API vain niille, jotka näkevät sivuston."
+
+#: build/admin.js:2
+msgid "Expired"
+msgstr "Vanhentunut"
+
+#: build/admin.js:2
+msgid "Never"
+msgstr "Ei koskaan"
+
+#: build/admin.js:2
+msgid "Could not copy. The link is selected: copy it with Ctrl+C or Cmd+C."
+msgstr "Kopiointi ei onnistunut. Linkki on valittuna: kopioi se näppäimillä Ctrl+C tai Cmd+C."
+
+#: build/admin.js:2
+msgid "7 days"
+msgstr "7 päivää"
+
+#: build/admin.js:2
+msgid "30 days"
+msgstr "30 päivää"
+
+#: build/admin.js:2
+msgid "90 days"
+msgstr "90 päivää"
+
+#: build/admin.js:2
+msgid "Until revoked"
+msgstr "Kunnes peruttu"
+
+#: build/admin.js:2
+msgid "Preview links"
+msgstr "Esikatselulinkit"
+
+#: build/admin.js:2
+msgid "A preview link lets someone without an account, such as a client, see the real site while it is closed. Their browser remembers it for up to 30 days, or until the link expires or is revoked."
+msgstr "Esikatselulinkillä joku ilman käyttäjätunnusta, esimerkiksi asiakas, näkee oikean sivuston, vaikka se on suljettu. Selain muistaa linkin enintään 30 päivää tai kunnes linkki vanhenee tai perutaan."
+
+#: build/admin.js:2
+msgid "Who is it for"
+msgstr "Kenelle"
+
+#: build/admin.js:2
+msgid "Works for"
+msgstr "Voimassa"
+
+#: build/admin.js:2
+msgid "Create link"
+msgstr "Luo linkki"
+
+#: build/admin.js:2
+msgid "Copy the link now: it is not shown again."
+msgstr "Kopioi linkki nyt: sitä ei näytetä uudelleen."
+
+#: build/admin.js:2
+msgid "Link copied."
+msgstr "Linkki kopioitu."
+
+#: build/admin.js:2
+msgid "Copied"
+msgstr "Kopioitu"
+
+#: build/admin.js:2
+msgid "Copy"
+msgstr "Kopioi"
+
+#: build/admin.js:2
+msgid "For"
+msgstr "Kenelle"
+
+#: build/admin.js:2
+msgid "Created"
+msgstr "Luotu"
+
+#: build/admin.js:2
+msgid "Expires"
+msgstr "Vanhenee"
+
+#: build/admin.js:2
+msgid "Last used"
+msgstr "Viimeksi käytetty"
+
+#: build/admin.js:2
+msgid "Actions"
+msgstr "Toiminnot"
+
+#: build/admin.js:2
+msgid "Revoke this link? Anyone using it sees the page again."
+msgstr "Perutaanko linkki? Sitä käyttävät näkevät taas sivun."
+
+#. translators: %s: who the link is for.
+#: build/admin.js:3
+msgid "Revoke the link for %s"
+msgstr "Peru linkki (%s)"
+
+#: build/admin.js:3
+msgid "Revoke"
+msgstr "Peru"
+
+#: build/admin.js:3
+msgid "Off: the site is open"
+msgstr "Pois päältä: sivusto on auki"
+
+#: build/admin.js:3
+msgid "Coming soon: visitors see the coming soon page"
+msgstr "Tulossa: kävijät näkevät tulossa-sivun"
+
+#: build/admin.js:3
+msgid "Maintenance: visitors see the maintenance page, search engines are asked to come back later"
+msgstr "Huoltotila: kävijät näkevät huoltosivun, hakukoneita pyydetään palaamaan myöhemmin"
+
+#: build/admin.js:3
+msgid "Coming soon page"
+msgstr "Tulossa-sivu"
+
+#: build/admin.js:3
+msgid "Maintenance page"
+msgstr "Huoltosivu"
+
+#: build/admin.js:3
+msgid "Status"
+msgstr "Tilanne"
+
+#. translators: %s: the mode, e.g. maintenance.
+#: build/admin.js:4
+msgid "JCORE_TULOSSA_MODE in wp-config.php sets the mode to \"%s\" in this environment. The setting below is used where the constant is not set."
+msgstr "wp-config.php:n JCORE_TULOSSA_MODE asettaa tilaksi ”%s” tässä ympäristössä. Alla olevaa asetusta käytetään, kun vakiota ei ole asetettu."
+
+#: build/admin.js:4
+msgid "Mode"
+msgstr "Tila"
+
+#: build/admin.js:4
+msgid "Saving opens the site to everyone."
+msgstr "Tallentaminen avaa sivuston kaikille."
+
+#: build/admin.js:4
+msgid "Launch time"
+msgstr "Julkaisuaika"
+
+#. translators: %s: the site's time zone, e.g. Europe/Helsinki.
+#: build/admin.js:5
+msgid "The site opens by itself at this time (%s). The countdown block counts down to it. Leave empty to open the site by hand."
+msgstr "Sivusto avautuu itsestään tähän aikaan (%s). Lähtölaskentalohko laskee aikaa siihen. Jätä tyhjäksi, jos avaat sivuston itse."
+
+#. translators: %s: the launch time.
+#: build/admin.js:6
+msgid "Launch time: %s. Change"
+msgstr "Julkaisuaika: %s. Muuta"
+
+#: build/admin.js:6
+msgid "Launch time: not set. Set launch time"
+msgstr "Julkaisuaika: ei asetettu. Aseta julkaisuaika"
+
+#: build/admin.js:6
+msgid "Set launch time"
+msgstr "Aseta julkaisuaika"
+
+#: build/admin.js:6
+msgid "Clear the launch time"
+msgstr "Tyhjennä julkaisuaika"
+
+#: build/admin.js:6
+msgid "Clear"
+msgstr "Tyhjennä"
+
+#: build/admin.js:6
+msgid "The page"
+msgstr "Sivu"
+
+#: build/admin.js:6
+msgid "The content of each page is a Global Content post (tulossa and tulossa-maintenance). Edit the text there; translate it there too on a multilingual site."
+msgstr "Kummankin sivun sisältö on Global Content -julkaisu (tulossa ja tulossa-maintenance). Muokkaa tekstiä siellä; monikielisellä sivustolla myös käännä se siellä."
+
+#: build/admin.js:6
+msgid "Activate JCORE Maailma to edit the pages’ content as Global Content. Until then they show a default text."
+msgstr "Ota JCORE Maailma käyttöön, niin voit muokata sivujen sisältöä Global Content -julkaisuina. Siihen asti niissä näkyy oletusteksti."
+
+#: build/admin.js:6
+msgid "Preview"
+msgstr "Esikatsele"
+
+#: build/admin.js:6
+msgid "Edit content"
+msgstr "Muokkaa sisältöä"
+
+#: build/admin.js:6
+msgid "Edit template"
+msgstr "Muokkaa sivupohjaa"
+
+#: build/admin.js:6
+msgid "Settings saved."
+msgstr "Asetukset tallennettu."
+
+#: build/admin.js:6
+msgid "Save settings"
+msgstr "Tallenna asetukset"
+
+#: build/admin.js:6
+msgid "Discard changes"
+msgstr "Hylkää muutokset"
+
+#: build/editor-preview.js:1
+msgid "Preview the maintenance page"
+msgstr "Esikatsele huoltosivua"
+
+#: build/editor-preview.js:1
+msgid "Preview the coming soon page"
+msgstr "Esikatsele tulossa-sivua"
+
+#: build/tulossa-countdown/index.js:1
+msgid "Counts down to the launch time set in Settings → Tulossa. Hidden when none is set."
+msgstr "Laskee aikaa kohdassa Asetukset → Tulossa asetettuun julkaisuaikaan. Piilossa, kun julkaisuaikaa ei ole asetettu."
+
+#: build/tulossa-countdown/block.json
+msgctxt "block title"
+msgid "Launch countdown"
+msgstr "Julkaisun lähtölaskenta"
+
+#: build/tulossa-countdown/block.json
+msgctxt "block description"
+msgid "The time left until the site opens, from the launch time in Settings → Tulossa. Shows nothing when no launch time is set."
+msgstr "Aika sivuston avautumiseen, kohdan Asetukset → Tulossa julkaisuajasta. Ei näytä mitään, kun julkaisuaikaa ei ole asetettu."
+
+#: build/tulossa-countdown/block.json
+msgctxt "block keyword"
+msgid "coming soon"
+msgstr "tulossa"
+
+#: build/tulossa-countdown/block.json
+msgctxt "block keyword"
+msgid "launch"
+msgstr "julkaisu"
+
+#: build/tulossa-countdown/block.json
+msgctxt "block keyword"
+msgid "tulossa"
+msgstr "tulossa"
