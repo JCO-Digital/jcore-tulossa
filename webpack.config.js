@@ -6,5 +6,6 @@ module.exports = {
 		// Blocks found under src/ by --blocks-manifest.
 		...defaultConfig.entry(),
 		admin: './src/admin/index.js',
+		'editor-preview': './src/editor-preview/index.js',
 	},
 };

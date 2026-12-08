@@ -141,13 +141,14 @@ final class Gate {
 
 	/**
 	 * The mode an administrator asked to preview with ?jcore-tulossa-preview=<mode>, or null.
-	 * Administrators always see the real site, so this is how they see the page.
+	 * Administrators always see the real site, so this is how they see the page. Someone who
+	 * may edit the page's Global Content previews it from the editor too.
 	 *
 	 * @return string|null
 	 */
 	public static function preview_mode(): ?string {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows a page, to administrators.
-		if ( ! isset( $_GET[ self::PREVIEW_ARG ] ) || ! current_user_can( 'manage_options' ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows a page, to administrators, or to the editor of the page's content.
+		if ( ! isset( $_GET[ self::PREVIEW_ARG ] ) || ! ( current_user_can( 'manage_options' ) || Content::preview_post() ) ) {
 			return null;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- As above.

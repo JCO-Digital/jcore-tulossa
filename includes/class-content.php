@@ -29,12 +29,86 @@ final class Content {
 	);
 
 	/**
-	 * Hooks the fallback.
+	 * Query argument of the editor's preview: the Global Content post to show, with its
+	 * unsaved changes (the autosave).
+	 */
+	public const PREVIEW_POST_ARG = 'jcore-tulossa-post';
+
+	/**
+	 * Hooks the fallback and the editor's preview.
 	 *
 	 * @return void
 	 */
 	public static function register(): void {
 		add_filter( 'render_block', array( self::class, 'fallback' ), 10, 2 );
+		add_action( 'enqueue_block_editor_assets', array( self::class, 'editor_assets' ) );
+	}
+
+	/**
+	 * The mode a Global Content post is the content of, from its slug: "tulossa",
+	 * "tulossa-maintenance", or either with the number a translation may get. A draft without
+	 * a slug yet goes by its title (the title is the slug).
+	 *
+	 * @param \WP_Post $post The post.
+	 *
+	 * @return string|null coming_soon, maintenance, or null.
+	 */
+	public static function mode_of( \WP_Post $post ): ?string {
+		$slug = '' !== $post->post_name ? $post->post_name : sanitize_title( $post->post_title );
+		if ( preg_match( '/^tulossa-maintenance(-\d+)?$/', $slug ) ) {
+			return Settings::MAINTENANCE;
+		}
+		if ( preg_match( '/^tulossa(-\d+)?$/', $slug ) ) {
+			return Settings::COMING_SOON;
+		}
+
+		return null;
+	}
+
+	/**
+	 * The Global Content post the editor's preview asks for, if the user may edit it, or null.
+	 *
+	 * @return \WP_Post|null
+	 */
+	public static function preview_post(): ?\WP_Post {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows a post its editor may see.
+		$id = isset( $_GET[ self::PREVIEW_POST_ARG ] ) ? absint( $_GET[ self::PREVIEW_POST_ARG ] ) : 0;
+		if ( ! $id || ! self::available() || ! current_user_can( 'edit_post', $id ) ) {
+			return null;
+		}
+		$post = get_post( $id );
+
+		return $post && (string) constant( 'JCORE_MAAILMA_POST_TYPE' ) === $post->post_type && self::mode_of( $post ) ? $post : null;
+	}
+
+	/**
+	 * The editor's preview item, on the Global Content edit screen.
+	 *
+	 * @return void
+	 */
+	public static function editor_assets(): void {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || ! self::available() || (string) constant( 'JCORE_MAAILMA_POST_TYPE' ) !== $screen->post_type ) {
+			return;
+		}
+		$asset_file = JCORE_TULOSSA_PATH . 'build/editor-preview.asset.php';
+		if ( ! is_readable( $asset_file ) ) {
+			return;
+		}
+		$asset = require $asset_file;
+		wp_enqueue_script( 'jcore-tulossa-editor-preview', JCORE_TULOSSA_URL . 'build/editor-preview.js', $asset['dependencies'], $asset['version'], true );
+		wp_add_inline_script(
+			'jcore-tulossa-editor-preview',
+			'window.jcoreTulossaPreview = ' . wp_json_encode(
+				array(
+					'url'     => home_url( '/' ),
+					'modeArg' => Gate::PREVIEW_ARG,
+					'postArg' => self::PREVIEW_POST_ARG,
+				)
+			) . ';',
+			'before'
+		);
+		wp_set_script_translations( 'jcore-tulossa-editor-preview', 'jcore-tulossa', JCORE_TULOSSA_PATH . 'languages' );
 	}
 
 	/**
@@ -139,7 +213,9 @@ final class Content {
 	}
 
 	/**
-	 * Fills in the default for one of the plugin's Global Content blocks that rendered nothing:
+	 * Fills in one of the plugin's Global Content blocks that rendered nothing. Maailma before
+	 * 1.6.6 only finds the post by ID (selectedPostId), not by the slug the templates give, so
+	 * the published post is fetched here by its slug. The default content stands in when
 	 * Maailma isn't active (the block isn't registered), or the post is missing, trashed or a
 	 * draft.
 	 *
@@ -150,12 +226,31 @@ final class Content {
 	 */
 	public static function fallback( $content, $block ): string {
 		$content = (string) $content;
-		if ( 'jco/global-content' !== ( $block['blockName'] ?? '' ) || '' !== trim( $content ) ) {
+		if ( 'jco/global-content' !== ( $block['blockName'] ?? '' ) ) {
 			return $content;
 		}
 		$mode = array_search( $block['attrs']['selectedSlug'] ?? '', self::SLUGS, true );
 		if ( false === $mode ) {
 			return $content;
+		}
+		// The editor's preview: the post being edited, with its unsaved changes.
+		$preview = self::preview_post();
+		if ( $preview && self::mode_of( $preview ) === $mode ) {
+			$autosave = wp_get_post_autosave( $preview->ID, get_current_user_id() );
+			$newer    = $autosave && strtotime( $autosave->post_modified_gmt ) >= strtotime( $preview->post_modified_gmt );
+
+			return do_blocks( $newer ? $autosave->post_content : $preview->post_content );
+		}
+		if ( '' !== trim( $content ) ) {
+			return $content;
+		}
+		$post = self::post( (string) $mode );
+		if ( $post && 'publish' === $post->post_status && function_exists( '\Jcore\Maailma\get_global_content' ) ) {
+			// Maailma's own lookup: by slug, in the visitor's language on a Polylang site.
+			$html = (string) \Jcore\Maailma\get_global_content( self::SLUGS[ $mode ] );
+			if ( '' !== trim( $html ) ) {
+				return $html;
+			}
 		}
 
 		return do_blocks( self::default_markup( (string) $mode ) );
