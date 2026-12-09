@@ -3,7 +3,7 @@
  * Plugin Name:       JCORE Tulossa
  * Plugin URI:        https://github.com/JCO-Digital/jcore-tulossa
  * Description:       Coming soon and maintenance mode for JCORE sites: the theme's own page, client preview links and a scheduled launch.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.7
  * Requires PHP:      8.2
  * Author:            J&Co Digital Oy
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // foonver rewrites this along with the header on every release.
-define( 'JCORE_TULOSSA_VERSION', '0.1.0' );
+define( 'JCORE_TULOSSA_VERSION', '0.2.0' );
 define( 'JCORE_TULOSSA_FILE', __FILE__ );
 define( 'JCORE_TULOSSA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'JCORE_TULOSSA_URL', plugin_dir_url( __FILE__ ) );

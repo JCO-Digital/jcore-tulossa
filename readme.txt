@@ -4,7 +4,7 @@ Tags: jcore
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,3 +42,16 @@ The readable source of the built assets is published at https://github.com/JCO-D
 
 == Changelog ==
 
+= 0.2.0 =
+
+* Feature: coming soon and maintenance pages instead of Global Content
+* Feature: i18n - add Finnish and Swedish translations
+* Feature: admin - update the admin bar badge when the mode is saved
+* Feature: preview the page from the Global Content editor; older Maailma
+* Feature: coming soon and maintenance mode with a scheduled launch
+* Fix: Plugin Check findings
+* Fix: one title on the closed page, also with Yoast
+* Fix: harden the closed site after a security audit
+* Fix: close the REST API and page caches to the closed site; admin accessibility
+* Documentation: readme - describe the plugin for site owners
+* Maintenance: scaffold from the JCORE plugin templates
