@@ -4,4 +4,56 @@
 	.components-card {
 		margin-top: 16px;
 	}
+
+	.components-card h2 {
+		margin: 0;
+		font-size: 1.1em;
+	}
+
+	.components-radio-control,
+	.components-base-control {
+		margin-bottom: 16px;
+	}
+
+	&__launch {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+		margin-bottom: 8px;
+	}
+
+	&__pages {
+		margin: 0;
+
+		li {
+			display: flex;
+			gap: 16px;
+		}
+	}
+
+	&__save {
+		display: flex;
+		gap: 8px;
+		margin-top: 16px;
+	}
+
+	&__new-link {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		align-items: flex-end;
+		margin-bottom: 16px;
+
+		.components-base-control {
+			margin-bottom: 0;
+		}
+	}
+
+	&__url code {
+		word-break: break-all;
+	}
+
+	&__links {
+		margin-top: 16px;
+	}
 }
