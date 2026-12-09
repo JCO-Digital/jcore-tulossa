@@ -19,7 +19,7 @@ The setting is under Settings → JCORE Tulossa. A red "Tulossa" badge in the ad
 = Features =
 
 * **Two modes** – Coming soon for a site that hasn't launched yet, Maintenance (HTTP 503 with Retry-After, so search engines come back later) for one that is being worked on. Neither page is indexed or cached.
-* **Content you edit like any other** – the page's text is Global Content (JCORE Maailma): "tulossa" for coming soon, "tulossa-maintenance" for maintenance, created on first use and translatable with Polylang. The page itself is a blank template in the theme's styles, with no header or footer. Without Maailma it shows a default text.
+* **Pages you edit like any other** – a private "Coming soon" and "Under maintenance" page, marked as such in Pages, created on first use (and again if deleted) and translatable with Polylang. Their template is blank, in the theme's styles, with no header or footer, and editable in the Site Editor.
 * **Scheduled launch** – set a launch time and the site opens by itself. The Launch countdown block counts down to it.
 * **Preview links** – send a client a link that lets them see the real site without an account. Links can expire and can be revoked at any time.
 * **Who sees the site** – choose which logged-in users get through, allow IP addresses or ranges, and keep paths such as the privacy policy or a payment provider's callback open.

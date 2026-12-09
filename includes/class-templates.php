@@ -36,8 +36,8 @@ final class Templates {
 	}
 
 	/**
-	 * Registers both templates. They are blank (no header or footer) and only place the mode's
-	 * Global Content, where the page's content is edited.
+	 * Registers both templates, for pages. They are blank (no header or footer) and only show
+	 * the page's content: the plugin's pages use them, and any page can.
 	 *
 	 * @return void
 	 */
@@ -48,11 +48,11 @@ final class Templates {
 		$templates = array(
 			'tulossa'             => array(
 				'title'       => __( 'Coming soon', 'jcore-tulossa' ),
-				'description' => __( 'What visitors see while the site is closed as coming soon (JCORE Tulossa). The content is the "tulossa" Global Content.', 'jcore-tulossa' ),
+				'description' => __( 'What visitors see while the site is closed as coming soon (JCORE Tulossa): the Coming soon page, without header or footer.', 'jcore-tulossa' ),
 			),
 			'tulossa-maintenance' => array(
 				'title'       => __( 'Under maintenance', 'jcore-tulossa' ),
-				'description' => __( 'What visitors see while the site is closed for maintenance (JCORE Tulossa). The content is the "tulossa-maintenance" Global Content.', 'jcore-tulossa' ),
+				'description' => __( 'What visitors see while the site is closed for maintenance (JCORE Tulossa): the Maintenance page, without header or footer.', 'jcore-tulossa' ),
 			),
 		);
 		foreach ( $templates as $slug => $template ) {
@@ -65,6 +65,7 @@ final class Templates {
 				array(
 					'title'       => $template['title'],
 					'description' => $template['description'],
+					'post_types'  => array( 'page' ),
 					'content'     => (string) file_get_contents( $file ), // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file of the plugin.
 				)
 			);
@@ -72,15 +73,17 @@ final class Templates {
 	}
 
 	/**
-	 * The template for a mode: the edited or the theme's own when there is one, else the
-	 * plugin's. Maintenance falls back to the coming soon template.
+	 * The template for a mode: the given one (the page's own) if it exists, else the mode's,
+	 * edited or the theme's own when there is one, else the plugin's. Maintenance falls back to
+	 * the coming soon template.
 	 *
 	 * @param string $mode coming_soon or maintenance.
+	 * @param string $slug A template to use first, such as the one chosen for the page.
 	 *
 	 * @return \WP_Block_Template|null
 	 */
-	public static function find( string $mode ): ?\WP_Block_Template {
-		$slugs = array_unique( array( self::SLUGS[ $mode ] ?? 'tulossa', 'tulossa' ) );
+	public static function find( string $mode, string $slug = '' ): ?\WP_Block_Template {
+		$slugs = array_unique( array_filter( array( $slug, self::SLUGS[ $mode ] ?? 'tulossa', 'tulossa' ) ) );
 		foreach ( $slugs as $slug ) {
 			$found = get_block_templates( array( 'slug__in' => array( $slug ) ), 'wp_template' );
 			// Not always indexed from 0: core filters the list without reindexing it.

@@ -168,14 +168,14 @@ final class Gate {
 
 	/**
 	 * The mode an administrator asked to preview with ?jcore-tulossa-preview=<mode>, or null.
-	 * Administrators always see the real site, so this is how they see the page. Someone who
-	 * may edit the page's Global Content previews it from the editor too.
+	 * Administrators always see the real site, so this is how they see the page. (Editors see
+	 * the page itself with the editor's own preview.)
 	 *
 	 * @return string|null
 	 */
 	public static function preview_mode(): ?string {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows a page, to administrators, or to the editor of the page's content.
-		if ( ! isset( $_GET[ self::PREVIEW_ARG ] ) || ! ( current_user_can( 'manage_options' ) || Content::preview_post() ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows a page, to administrators.
+		if ( ! isset( $_GET[ self::PREVIEW_ARG ] ) || ! current_user_can( 'manage_options' ) ) {
 			return null;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- As above.
@@ -352,18 +352,30 @@ final class Gate {
 	}
 
 	/**
-	 * Makes the page tell nothing about the address that was asked for: the main query is
-	 * emptied (no post title, IDs or body classes of the hidden post), and the head's links to
-	 * the post (canonical, shortlink, its feed, REST and oEmbed) and Yoast's meta are dropped.
+	 * Makes the main query the mode's page, so the template shows it and the page tells
+	 * nothing about the address that was asked for (no title, IDs or body classes of the hidden
+	 * post). Without the page, the query is empty. The head's links to the post (canonical,
+	 * shortlink, its feed, REST and oEmbed) and Yoast's meta are dropped.
+	 *
+	 * @param \WP_Post|null $page The page to show.
 	 *
 	 * @return void
 	 */
-	private static function forget_request(): void {
+	private static function show_page( ?\WP_Post $page ): void {
 		global $wp_query, $wp_the_query, $post;
-		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- Emptying the main query on purpose.
-		$wp_the_query = new \WP_Query();
+		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- Replacing the main query on purpose.
+		$wp_the_query = $page
+			? new \WP_Query(
+				array(
+					'page_id'     => $page->ID,
+					// Asked for by status, a private page is found for visitors too.
+					'post_status' => $page->post_status,
+					'lang'        => '', // Polylang: this page, already in the visitor's language.
+				)
+			)
+			: new \WP_Query();
 		$wp_query     = $wp_the_query;
-		$post         = null;
+		$post         = $page;
 		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
 		foreach ( array( 'rel_canonical', 'wp_shortlink_wp_head', 'feed_links', 'feed_links_extra', 'rest_output_link_wp_head', 'wp_oembed_add_discovery_links', 'adjacent_posts_rel_link_wp_head' ) as $callback ) {
 			$priority = has_action( 'wp_head', $callback );
@@ -396,10 +408,11 @@ final class Gate {
 			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- The caching plugins' own constant.
 		}
 		add_filter( 'wp_robots', 'wp_robots_no_robots' );
+		$page = Content::shown_page( $mode );
 		add_filter(
 			'document_title_parts',
-			static function ( array $parts ) use ( $mode ): array {
-				$parts['title'] = Settings::MAINTENANCE === $mode ? __( 'Under maintenance', 'jcore-tulossa' ) : __( 'Coming soon', 'jcore-tulossa' );
+			static function ( array $parts ) use ( $mode, $page ): array {
+				$parts['title'] = $page ? $page->post_title : Content::title( $mode );
 				unset( $parts['page'] );
 
 				return $parts;
@@ -408,12 +421,21 @@ final class Gate {
 		// SEO plugins (Yoast) put their own title here; this page's title is the one above.
 		add_filter( 'pre_get_document_title', '__return_empty_string', PHP_INT_MAX );
 		// One <title>, printed here: Yoast removes WordPress's title tag, and its own head output
-		// is off on this page (forget_request()), so with Yoast there would be none.
+		// is off on this page (show_page()), so with Yoast there would be none.
 		remove_action( 'wp_head', '_wp_render_title_tag', 1 );
 		remove_action( 'wp_head', '_block_template_render_title_tag', 1 );
 		add_action( 'wp_head', array( self::class, 'title_tag' ), 1 );
 
-		self::forget_request();
+		self::show_page( $page );
+		if ( ! $page ) {
+			// The page was just deleted (it is created again in the admin): the default content.
+			add_filter(
+				'render_block_core/post-content',
+				static function ( $content ) use ( $mode ): string {
+					return '' === trim( (string) $content ) ? do_blocks( Content::default_markup( $mode ) ) : (string) $content;
+				}
+			);
+		}
 
 		/**
 		 * Fires before the coming soon or maintenance page is sent.
@@ -422,7 +444,7 @@ final class Gate {
 		 */
 		do_action( 'jcore_tulossa_before_page', $mode );
 
-		$template = wp_is_block_theme() ? Templates::find( $mode ) : null;
+		$template = wp_is_block_theme() ? Templates::find( $mode, $page ? (string) get_page_template_slug( $page ) : '' ) : null;
 		if ( $template ) {
 			global $_wp_current_template_content, $_wp_current_template_id;
 			$_wp_current_template_content = $template->content; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- How core renders a block template.

@@ -67,7 +67,7 @@ final class Plugin {
 	}
 
 	/**
-	 * On activation: the Global Content posts of the page, if Maailma is there.
+	 * On activation: the coming soon and maintenance pages.
 	 *
 	 * @return void
 	 */

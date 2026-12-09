@@ -1,6 +1,6 @@
 <?php
 /**
- * The page on a classic theme (no block templates): the mode's Global Content, or the default
+ * The page on a classic theme (no block templates): the mode's page, or the default
  * content, in the theme's global styles where it has them.
  *
  * @package Jcore\Tulossa

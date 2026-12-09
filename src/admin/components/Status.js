@@ -206,15 +206,10 @@ export default function Status( { settings, saved, onChange } ) {
 
 				<h3>{ __( 'The page', 'jcore-tulossa' ) }</h3>
 				<p>
-					{ settings.maailma
-						? __(
-								'The content of each page is a Global Content post (tulossa and tulossa-maintenance). Edit the text there; translate it there too on a multilingual site.',
-								'jcore-tulossa'
-						  )
-						: __(
-								'Activate JCORE Maailma to edit the pages’ content as Global Content. Until then they show a default text.',
-								'jcore-tulossa'
-						  ) }
+					{ __(
+						'Each page is a private page, marked “Coming soon page” and “Maintenance page” in Pages. Edit and translate it like any page; the template sets the layout around it. A deleted page is created again with the default content.',
+						'jcore-tulossa'
+					) }
 				</p>
 				<ul className="jcore-tulossa-admin__pages">
 					{ pages.map( ( [ mode, label ] ) => (
@@ -227,7 +222,7 @@ export default function Status( { settings, saved, onChange } ) {
 							</ExternalLink>
 							{ settings.pages[ mode ].content && (
 								<a href={ settings.pages[ mode ].content }>
-									{ __( 'Edit content', 'jcore-tulossa' ) }
+									{ __( 'Edit page', 'jcore-tulossa' ) }
 								</a>
 							) }
 							{ settings.pages[ mode ].template && (

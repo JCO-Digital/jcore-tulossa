@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: JCORE Tulossa 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/jcore-tulossa\n"
-"POT-Creation-Date: 2026-12-08T09:34:17+00:00\n"
+"POT-Creation-Date: 2026-12-09T08:39:24+00:00\n"
 "PO-Revision-Date: 2026-12-08 12:00+0200\n"
 "Last-Translator: J&Co Digital Oy\n"
 "Language-Team: Swedish\n"
@@ -68,8 +68,8 @@ msgstr "Öppnar %s."
 msgid "Off"
 msgstr "Av"
 
-#: includes/class-admin-bar.php:45 includes/class-content.php:276
-#: includes/class-gate.php:402 includes/class-templates.php:50
+#: includes/class-admin-bar.php:45 includes/class-content.php:245
+#: includes/class-templates.php:50
 msgid "Coming soon"
 msgstr "Kommer snart"
 
@@ -99,16 +99,23 @@ msgstr "Inställt i wp-config.php (JCORE_TULOSSA_MODE)"
 msgid "Sorry, you are not allowed to do that."
 msgstr "Du har inte behörighet att göra det."
 
-#: includes/class-content.php:276 includes/class-gate.php:402
-#: includes/class-templates.php:54
+#: includes/class-content.php:130 build/admin.js:3
+msgid "Coming soon page"
+msgstr "Kommer snart-sida"
+
+#: includes/class-content.php:132 build/admin.js:3
+msgid "Maintenance page"
+msgstr "Underhållssida"
+
+#: includes/class-content.php:245 includes/class-templates.php:54
 msgid "Under maintenance"
 msgstr "Under underhåll"
 
-#: includes/class-content.php:287
+#: includes/class-content.php:276
 msgid "The site is being updated and will be back shortly. Thank you for your patience."
 msgstr "Webbplatsen uppdateras och är snart tillbaka. Tack för ditt tålamod."
 
-#: includes/class-content.php:288
+#: includes/class-content.php:277
 msgid "We are putting the finishing touches to the site. Welcome back soon!"
 msgstr "Vi lägger sista handen vid webbplatsen. Välkommen tillbaka snart!"
 
@@ -171,12 +178,12 @@ msgid "Settings"
 msgstr "Inställningar"
 
 #: includes/class-templates.php:51
-msgid "What visitors see while the site is closed as coming soon (JCORE Tulossa). The content is the \"tulossa\" Global Content."
-msgstr "Det besökarna ser när webbplatsen är stängd som kommer snart (JCORE Tulossa). Innehållet är Global Content-inlägget ”tulossa”."
+msgid "What visitors see while the site is closed as coming soon (JCORE Tulossa): the Coming soon page, without header or footer."
+msgstr "Det besökarna ser när webbplatsen är stängd som kommer snart (JCORE Tulossa): Kommer snart-sidan, utan sidhuvud eller sidfot."
 
 #: includes/class-templates.php:55
-msgid "What visitors see while the site is closed for maintenance (JCORE Tulossa). The content is the \"tulossa-maintenance\" Global Content."
-msgstr "Det besökarna ser när webbplatsen är stängd för underhåll (JCORE Tulossa). Innehållet är Global Content-inlägget ”tulossa-maintenance”."
+msgid "What visitors see while the site is closed for maintenance (JCORE Tulossa): the Maintenance page, without header or footer."
+msgstr "Det besökarna ser när webbplatsen är stängd för underhåll (JCORE Tulossa): Underhållssidan, utan sidhuvud eller sidfot."
 
 #: includes/rest/class-links-controller.php:83
 msgid "Give the link a name."
@@ -359,14 +366,6 @@ msgid "Maintenance: visitors see the maintenance page, search engines are asked 
 msgstr "Underhåll: besökarna ser underhållssidan, sökmotorer ombeds komma tillbaka senare"
 
 #: build/admin.js:3
-msgid "Coming soon page"
-msgstr "Kommer snart-sidan"
-
-#: build/admin.js:3
-msgid "Maintenance page"
-msgstr "Underhållssidan"
-
-#: build/admin.js:3
 msgid "Status"
 msgstr "Status"
 
@@ -418,20 +417,16 @@ msgid "The page"
 msgstr "Sidan"
 
 #: build/admin.js:6
-msgid "The content of each page is a Global Content post (tulossa and tulossa-maintenance). Edit the text there; translate it there too on a multilingual site."
-msgstr "Innehållet på varje sida är ett Global Content-inlägg (tulossa och tulossa-maintenance). Redigera texten där; översätt den där också på en flerspråkig webbplats."
-
-#: build/admin.js:6
-msgid "Activate JCORE Maailma to edit the pages’ content as Global Content. Until then they show a default text."
-msgstr "Aktivera JCORE Maailma för att redigera sidornas innehåll som Global Content. Tills dess visar de en standardtext."
+msgid "Each page is a private page, marked “Coming soon page” and “Maintenance page” in Pages. Edit and translate it like any page; the template sets the layout around it. A deleted page is created again with the default content."
+msgstr "Varje sida är en privat sida, märkt ”Kommer snart-sida” och ”Underhållssida” under Sidor. Redigera och översätt den som vilken sida som helst; mallen styr layouten runt den. En borttagen sida skapas igen med standardinnehållet."
 
 #: build/admin.js:6
 msgid "Preview"
 msgstr "Förhandsvisa"
 
 #: build/admin.js:6
-msgid "Edit content"
-msgstr "Redigera innehåll"
+msgid "Edit page"
+msgstr "Redigera sida"
 
 #: build/admin.js:6
 msgid "Edit template"
@@ -448,14 +443,6 @@ msgstr "Spara inställningar"
 #: build/admin.js:6
 msgid "Discard changes"
 msgstr "Ignorera ändringar"
-
-#: build/editor-preview.js:1
-msgid "Preview the maintenance page"
-msgstr "Förhandsvisa underhållssidan"
-
-#: build/editor-preview.js:1
-msgid "Preview the coming soon page"
-msgstr "Förhandsvisa kommer snart-sidan"
 
 #: build/tulossa-countdown/index.js:1
 msgid "Counts down to the launch time set in Settings → Tulossa. Hidden when none is set."

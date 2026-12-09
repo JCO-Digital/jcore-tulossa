@@ -136,7 +136,6 @@ final class Settings_Controller extends Controller {
 				'your_ip'     => Ip::visitor(),
 				'timezone'    => wp_timezone_string(),
 				'block_theme' => wp_is_block_theme(),
-				'maailma'     => Content::available(),
 				'admin_bar'   => Admin_Bar::state(),
 				'pages'       => array(
 					Settings::COMING_SOON => array(

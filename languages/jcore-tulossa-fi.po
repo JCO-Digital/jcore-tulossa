@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: JCORE Tulossa 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/jcore-tulossa\n"
-"POT-Creation-Date: 2026-12-08T09:34:17+00:00\n"
+"POT-Creation-Date: 2026-12-09T08:39:24+00:00\n"
 "PO-Revision-Date: 2026-12-08 12:00+0200\n"
 "Last-Translator: J&Co Digital Oy\n"
 "Language-Team: Finnish\n"
@@ -68,8 +68,8 @@ msgstr "Avautuu %s."
 msgid "Off"
 msgstr "Pois päältä"
 
-#: includes/class-admin-bar.php:45 includes/class-content.php:276
-#: includes/class-gate.php:402 includes/class-templates.php:50
+#: includes/class-admin-bar.php:45 includes/class-content.php:245
+#: includes/class-templates.php:50
 msgid "Coming soon"
 msgstr "Tulossa"
 
@@ -99,16 +99,23 @@ msgstr "Asetettu wp-config.php:ssä (JCORE_TULOSSA_MODE)"
 msgid "Sorry, you are not allowed to do that."
 msgstr "Sinulla ei ole oikeutta tehdä tätä."
 
-#: includes/class-content.php:276 includes/class-gate.php:402
-#: includes/class-templates.php:54
+#: includes/class-content.php:130 build/admin.js:3
+msgid "Coming soon page"
+msgstr "Tulossa-sivu"
+
+#: includes/class-content.php:132 build/admin.js:3
+msgid "Maintenance page"
+msgstr "Huoltosivu"
+
+#: includes/class-content.php:245 includes/class-templates.php:54
 msgid "Under maintenance"
 msgstr "Huoltokatko"
 
-#: includes/class-content.php:287
+#: includes/class-content.php:276
 msgid "The site is being updated and will be back shortly. Thank you for your patience."
 msgstr "Sivustoa päivitetään, ja se palaa pian. Kiitos kärsivällisyydestäsi."
 
-#: includes/class-content.php:288
+#: includes/class-content.php:277
 msgid "We are putting the finishing touches to the site. Welcome back soon!"
 msgstr "Viimeistelemme sivustoa. Tervetuloa pian uudelleen!"
 
@@ -171,12 +178,12 @@ msgid "Settings"
 msgstr "Asetukset"
 
 #: includes/class-templates.php:51
-msgid "What visitors see while the site is closed as coming soon (JCORE Tulossa). The content is the \"tulossa\" Global Content."
-msgstr "Mitä kävijät näkevät, kun sivusto on suljettu tulossa-tilaan (JCORE Tulossa). Sisältö on Global Content -julkaisu ”tulossa”."
+msgid "What visitors see while the site is closed as coming soon (JCORE Tulossa): the Coming soon page, without header or footer."
+msgstr "Mitä kävijät näkevät, kun sivusto on suljettu tulossa-tilaan (JCORE Tulossa): Tulossa-sivu ilman ylä- ja alatunnistetta."
 
 #: includes/class-templates.php:55
-msgid "What visitors see while the site is closed for maintenance (JCORE Tulossa). The content is the \"tulossa-maintenance\" Global Content."
-msgstr "Mitä kävijät näkevät, kun sivusto on suljettu huollon ajaksi (JCORE Tulossa). Sisältö on Global Content -julkaisu ”tulossa-maintenance”."
+msgid "What visitors see while the site is closed for maintenance (JCORE Tulossa): the Maintenance page, without header or footer."
+msgstr "Mitä kävijät näkevät, kun sivusto on suljettu huollon ajaksi (JCORE Tulossa): Huoltosivu ilman ylä- ja alatunnistetta."
 
 #: includes/rest/class-links-controller.php:83
 msgid "Give the link a name."
@@ -359,14 +366,6 @@ msgid "Maintenance: visitors see the maintenance page, search engines are asked 
 msgstr "Huoltotila: kävijät näkevät huoltosivun, hakukoneita pyydetään palaamaan myöhemmin"
 
 #: build/admin.js:3
-msgid "Coming soon page"
-msgstr "Tulossa-sivu"
-
-#: build/admin.js:3
-msgid "Maintenance page"
-msgstr "Huoltosivu"
-
-#: build/admin.js:3
 msgid "Status"
 msgstr "Tilanne"
 
@@ -418,20 +417,16 @@ msgid "The page"
 msgstr "Sivu"
 
 #: build/admin.js:6
-msgid "The content of each page is a Global Content post (tulossa and tulossa-maintenance). Edit the text there; translate it there too on a multilingual site."
-msgstr "Kummankin sivun sisältö on Global Content -julkaisu (tulossa ja tulossa-maintenance). Muokkaa tekstiä siellä; monikielisellä sivustolla myös käännä se siellä."
-
-#: build/admin.js:6
-msgid "Activate JCORE Maailma to edit the pages’ content as Global Content. Until then they show a default text."
-msgstr "Ota JCORE Maailma käyttöön, niin voit muokata sivujen sisältöä Global Content -julkaisuina. Siihen asti niissä näkyy oletusteksti."
+msgid "Each page is a private page, marked “Coming soon page” and “Maintenance page” in Pages. Edit and translate it like any page; the template sets the layout around it. A deleted page is created again with the default content."
+msgstr "Kumpikin on yksityinen sivu, merkitty Sivut-listassa ”Tulossa-sivu” ja ”Huoltosivu”. Muokkaa ja käännä sitä kuten mitä tahansa sivua; sivupohja määrää asettelun sen ympärillä. Poistettu sivu luodaan uudelleen oletussisällöllä."
 
 #: build/admin.js:6
 msgid "Preview"
 msgstr "Esikatsele"
 
 #: build/admin.js:6
-msgid "Edit content"
-msgstr "Muokkaa sisältöä"
+msgid "Edit page"
+msgstr "Muokkaa sivua"
 
 #: build/admin.js:6
 msgid "Edit template"
@@ -448,14 +443,6 @@ msgstr "Tallenna asetukset"
 #: build/admin.js:6
 msgid "Discard changes"
 msgstr "Hylkää muutokset"
-
-#: build/editor-preview.js:1
-msgid "Preview the maintenance page"
-msgstr "Esikatsele huoltosivua"
-
-#: build/editor-preview.js:1
-msgid "Preview the coming soon page"
-msgstr "Esikatsele tulossa-sivua"
 
 #: build/tulossa-countdown/index.js:1
 msgid "Counts down to the launch time set in Settings → Tulossa. Hidden when none is set."
