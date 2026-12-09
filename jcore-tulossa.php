@@ -5,7 +5,6 @@
  * Description:       Coming soon and maintenance mode for JCORE sites: the theme's own page, client preview links and a scheduled launch.
  * Version:           0.1.0
  * Requires at least: 6.7
- * Tested up to:      7.1
  * Requires PHP:      8.2
  * Author:            J&Co Digital Oy
  * Author URI:        https://jco.fi
