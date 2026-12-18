@@ -29,6 +29,46 @@ final class Ip {
 	}
 
 	/**
+	 * Headers in which a proxy passes on the address it got the request from.
+	 */
+	private const PROXY_HEADERS = array( 'HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'HTTP_CF_CONNECTING_IP', 'HTTP_TRUE_CLIENT_IP' );
+
+	/**
+	 * Whether the visitor's address (visitor()) looks like a proxy's rather than the visitor's
+	 * own: a private or reserved address (a load balancer, a container network), or one the
+	 * headers a proxy adds don't mention (a CDN whose real visitor address the server doesn't
+	 * take over). Behind such a proxy every visitor has that address, so allowing it would open
+	 * the site to everyone. Only for warning the administrator: the headers are never trusted
+	 * for the allowlist itself.
+	 *
+	 * @return bool
+	 */
+	public static function visitor_is_proxy(): bool {
+		$ip = self::visitor();
+		if ( '' === $ip ) {
+			return false;
+		}
+		if ( false === filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
+			return true;
+		}
+		$addr = self::packed( $ip );
+		foreach ( self::PROXY_HEADERS as $header ) {
+			if ( empty( $_SERVER[ $header ] ) ) {
+				continue;
+			}
+			$listed = array_map(
+				static fn( string $address ): ?string => self::packed( $address ),
+				explode( ',', sanitize_text_field( wp_unslash( $_SERVER[ $header ] ) ) )
+			);
+			if ( ! in_array( $addr, $listed, true ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * The shortest prefix a range may have, by address length in bytes: /8 for IPv4, /16 for
 	 * IPv6. Anything wider ("0.0.0.0/0", "::/0") would let most of the internet in.
 	 */

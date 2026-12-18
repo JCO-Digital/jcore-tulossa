@@ -134,6 +134,7 @@ final class Settings_Controller extends Controller {
 			array(
 				'forced_mode' => Settings::forced_mode(),
 				'your_ip'     => Ip::visitor(),
+				'ip_is_proxy' => Ip::visitor_is_proxy(),
 				'timezone'    => wp_timezone_string(),
 				'block_theme' => wp_is_block_theme(),
 				'admin_bar'   => Admin_Bar::state(),
