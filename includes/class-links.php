@@ -180,7 +180,8 @@ final class Links {
 					'expires'  => $cookie['expires'],
 					'path'     => COOKIEPATH ? COOKIEPATH : '/',
 					'domain'   => COOKIE_DOMAIN ? COOKIE_DOMAIN : '',
-					'secure'   => is_ssl(),
+					// Also where a proxy ends TLS and doesn't tell WordPress (is_ssl() is false).
+					'secure'   => is_ssl() || 'https' === wp_parse_url( home_url(), PHP_URL_SCHEME ),
 					'httponly' => true,
 					'samesite' => 'Lax',
 				)
@@ -189,7 +190,7 @@ final class Links {
 			self::touch( $id );
 		}
 		// The redirect carries the cookie: no cache may keep it and hand it to others.
-		nocache_headers();
+		Gate::no_cache();
 		header( 'Referrer-Policy: no-referrer' );
 		wp_safe_redirect( wp_validate_redirect( remove_query_arg( self::QUERY_ARG ), home_url( '/' ) ) );
 		exit;

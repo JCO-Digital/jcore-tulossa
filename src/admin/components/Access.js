@@ -3,6 +3,7 @@ import {
 	Card,
 	CardBody,
 	CardHeader,
+	Notice,
 	SelectControl,
 	TextareaControl,
 } from '@wordpress/components';
@@ -67,6 +68,20 @@ export default function Access( { settings, onChange } ) {
 					options={ capabilities }
 					onChange={ ( capability ) => onChange( { capability } ) }
 				/>
+				{ ( settings.signup_caps || [] ).includes(
+					settings.capability
+				) && (
+					<Notice
+						className="jcore-tulossa-admin__warning"
+						status="warning"
+						isDismissible={ false }
+					>
+						{ __(
+							'Anyone can create an account on this site, and new accounts have this access: anyone who signs up sees the real site. Choose a stricter group, or turn off registration while the site is closed.',
+							'jcore-tulossa'
+						) }
+					</Notice>
+				) }
 
 				<TextareaControl
 					__nextHasNoMarginBottom
@@ -79,15 +94,33 @@ export default function Access( { settings, onChange } ) {
 					value={ settings.ips }
 					onChange={ ( value ) => onChange( { ips: value } ) }
 				/>
-				{ yourIp && ! ips.includes( yourIp ) && (
-					<Button variant="link" onClick={ addYourIp }>
+				{ yourIp && settings.ip_is_proxy && (
+					<Notice
+						className="jcore-tulossa-admin__warning"
+						status="warning"
+						isDismissible={ false }
+					>
 						{ sprintf(
-							/* translators: %s: the user's IP address. */
-							__( 'Add your address (%s)', 'jcore-tulossa' ),
+							/* translators: %s: the address the site sees for the user. */
+							__(
+								'The site sees your address as %s, which looks like the address of a proxy, CDN or load balancer rather than your own. Every visitor coming through it would have the same address, so allowing it would open the site to everyone. Ask the host to pass the visitor’s real address to WordPress.',
+								'jcore-tulossa'
+							),
 							yourIp
 						) }
-					</Button>
+					</Notice>
 				) }
+				{ yourIp &&
+					! settings.ip_is_proxy &&
+					! ips.includes( yourIp ) && (
+						<Button variant="link" onClick={ addYourIp }>
+							{ sprintf(
+								/* translators: %s: the user's IP address. */
+								__( 'Add your address (%s)', 'jcore-tulossa' ),
+								yourIp
+							) }
+						</Button>
+					) }
 
 				<TextareaControl
 					__nextHasNoMarginBottom

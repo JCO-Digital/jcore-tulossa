@@ -38,7 +38,9 @@ final class Gate {
 		// The REST API would hand out the closed site's content (posts, pages, media, users).
 		add_filter( 'rest_dispatch_request', array( self::class, 'rest_closed' ), 10, 3 );
 		// Pages kept by a page cache while the site was open must go when it closes, and the
-		// placeholder when it opens.
+		// placeholder when it opens. The check runs on every request (one autoloaded option),
+		// after a launch (Launch, init 1), so a change made by JCORE_TULOSSA_MODE counts too.
+		add_action( 'init', array( Settings::class, 'check_mode' ), 2, 0 );
 		add_action( 'jcore_tulossa_mode_changed', array( self::class, 'purge_page_caches' ) );
 	}
 
@@ -95,9 +97,9 @@ final class Gate {
 	}
 
 	/**
-	 * Empties the page caches the plugin knows (SpinupWP, WP Rocket, LiteSpeed, W3 Total Cache,
-	 * WP Super Cache) when the mode changes. Hosts with their own cache hook in on
-	 * `jcore_tulossa_mode_changed`.
+	 * Empties the page caches the plugin knows (SpinupWP, Nginx Helper, WP Rocket, LiteSpeed,
+	 * W3 Total Cache, WP Super Cache) when the mode changes. Hosts with their own cache hook in
+	 * on `jcore_tulossa_mode_changed`.
 	 *
 	 * @return void
 	 */
@@ -115,6 +117,7 @@ final class Gate {
 			wp_cache_clear_cache();
 		}
 		do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's own hook.
+		do_action( 'rt_nginx_helper_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Nginx Helper's own hook.
 	}
 
 	/**
@@ -154,13 +157,17 @@ final class Gate {
 	}
 
 	/**
-	 * Tells browsers, proxies and caching plugins not to store this response.
+	 * Tells browsers, proxies and caching plugins not to store this response. X-Accel-Expires
+	 * is for nginx's FastCGI cache, which many WordPress hosts set to ignore Cache-Control
+	 * (fastcgi_ignore_headers) and to skip only for WordPress's own cookies: without it, a page
+	 * shown to someone with a preview link would be cached and served to every visitor.
 	 *
 	 * @return void
 	 */
-	private static function no_cache(): void {
+	public static function no_cache(): void {
 		nocache_headers();
 		header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private' );
+		header( 'X-Accel-Expires: 0' );
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- The caching plugins' own constant.
 		}
@@ -332,9 +339,11 @@ final class Gate {
 	 */
 	public static function response( string $mode, int $launch = 0 ): array {
 		$headers = array(
-			'X-Robots-Tag'  => 'noindex, nofollow',
+			'X-Robots-Tag'    => 'noindex, nofollow',
 			// Never from a cache: the page must not outlive the launch.
-			'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0, private',
+			'Cache-Control'   => 'no-store, no-cache, must-revalidate, max-age=0, private',
+			// Also not from nginx's FastCGI cache where it ignores Cache-Control (see no_cache()).
+			'X-Accel-Expires' => '0',
 		);
 		if ( Settings::MAINTENANCE === $mode ) {
 			$headers['Retry-After'] = (string) ( $launch > time() ? $launch - time() : HOUR_IN_SECONDS );

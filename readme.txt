@@ -27,6 +27,16 @@ The setting is under Settings → JCORE Tulossa. A red "Tulossa" badge in the ad
 * **Per environment** – `define( 'JCORE_TULOSSA_MODE', 'coming_soon' );` in wp-config.php keeps for example a staging site closed whatever the setting says.
 * **Automatic updates** – through the J&Co Digital update service.
 
+= What stays reachable while the site is closed =
+
+The plugin closes every page WordPress builds and the whole REST API. A few things are served another way and are not closed:
+
+* **Media files** – uploads (`wp-content/uploads`) are sent by the web server, not WordPress, so anyone with a file's address can open it.
+* **XML-RPC, comments and other plugins' callbacks** – `xmlrpc.php`, comment posting (`wp-comments-post.php`) and other plugins' `admin-ajax.php` and `admin-post.php` actions that work without logging in. Turn off XML-RPC and comments if the site doesn't need them yet.
+* **Other SEO plugins' sitemaps** – WordPress's own sitemap and Yoast's are off while the site is closed. Turn off the sitemap of another SEO plugin (Rank Math, SEOPress, All in One SEO) by hand.
+* **Pages cached before the site closed** – the plugin empties the SpinupWP, Nginx Helper, WP Rocket, LiteSpeed, W3 Total Cache and WP Super Cache caches when the mode changes, also when `JCORE_TULOSSA_MODE` changes it. Empty any other cache (a host's own nginx cache, a CDN) by hand after closing a site that was open. Nothing is cached while the site is closed: its pages also send `X-Accel-Expires: 0` for nginx caches that ignore `Cache-Control`.
+* **Allowed IP addresses behind a proxy** – the plugin uses the address the web server reports. Behind a CDN or load balancer, the server must pass on the visitor's real address, or every visitor has the proxy's address. The settings screen warns when it sees one.
+
 = External services =
 
 The plugin checks for updates against `https://update.jcore.fi`, operated by J&Co Digital Oy. It sends the plugin slug and the installed version, and the site URL as the request's origin. No visitor or content data is involved.

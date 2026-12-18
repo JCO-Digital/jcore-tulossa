@@ -23,6 +23,12 @@ final class Settings {
 	public const OPTION = 'jcore_tulossa_settings';
 
 	/**
+	 * Option holding the mode in force when it was last checked (check_mode()), so a change
+	 * made by JCORE_TULOSSA_MODE is noticed too.
+	 */
+	public const SEEN_OPTION = 'jcore_tulossa_mode_seen';
+
+	/**
 	 * The site is open.
 	 */
 	public const OFF = 'off';
@@ -82,6 +88,7 @@ final class Settings {
 	 * @return array<string, mixed> The settings after the change.
 	 */
 	public static function update( array $changes ): array {
+		$before   = self::mode();
 		$old      = self::get();
 		$settings = $old;
 		foreach ( array_intersect_key( $changes, self::DEFAULTS ) as $key => $value ) {
@@ -96,18 +103,43 @@ final class Settings {
 		if ( $old['launch'] !== $settings['launch'] ) {
 			Launch::schedule();
 		}
-		if ( $old['mode'] !== $settings['mode'] ) {
-			/**
-			 * The mode setting changed (the site closed, opened, or switched between coming
-			 * soon and maintenance). Gate empties the known page caches here.
-			 *
-			 * @param string $mode The new mode.
-			 * @param string $old  The mode before.
-			 */
-			do_action( 'jcore_tulossa_mode_changed', (string) $settings['mode'], (string) $old['mode'] );
-		}
+		self::check_mode( $before );
 
 		return $settings;
+	}
+
+	/**
+	 * Announces a change of the mode in force, whatever changed it: the setting, the launch,
+	 * or JCORE_TULOSSA_MODE in wp-config.php (noticed on the next request). The mode last seen
+	 * is kept in an option; a setting that changes under the constant changes nothing visitors
+	 * see, so it isn't announced.
+	 *
+	 * @param string|null $before The mode in force before a change made in this request
+	 *                            (update()), for when none has been seen yet.
+	 *
+	 * @return void
+	 */
+	public static function check_mode( ?string $before = null ): void {
+		$mode = self::mode();
+		$seen = get_option( self::SEEN_OPTION, false );
+		$seen = false === $seen && null !== $before ? $before : $seen;
+		if ( $mode === $seen ) {
+			return;
+		}
+		update_option( self::SEEN_OPTION, $mode, true );
+		if ( false === $seen ) {
+			// First request since the plugin was installed or updated: no change known.
+			return;
+		}
+
+		/**
+		 * The mode in force changed (the site closed, opened, or switched between coming soon
+		 * and maintenance). Gate empties the known page caches here.
+		 *
+		 * @param string $mode The new mode.
+		 * @param string $old  The mode before.
+		 */
+		do_action( 'jcore_tulossa_mode_changed', $mode, (string) $seen );
 	}
 
 	/**
