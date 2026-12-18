@@ -180,7 +180,8 @@ final class Links {
 					'expires'  => $cookie['expires'],
 					'path'     => COOKIEPATH ? COOKIEPATH : '/',
 					'domain'   => COOKIE_DOMAIN ? COOKIE_DOMAIN : '',
-					'secure'   => is_ssl(),
+					// Also where a proxy ends TLS and doesn't tell WordPress (is_ssl() is false).
+					'secure'   => is_ssl() || 'https' === wp_parse_url( home_url(), PHP_URL_SCHEME ),
 					'httponly' => true,
 					'samesite' => 'Lax',
 				)
