@@ -154,13 +154,17 @@ final class Gate {
 	}
 
 	/**
-	 * Tells browsers, proxies and caching plugins not to store this response.
+	 * Tells browsers, proxies and caching plugins not to store this response. X-Accel-Expires
+	 * is for nginx's FastCGI cache, which many WordPress hosts set to ignore Cache-Control
+	 * (fastcgi_ignore_headers) and to skip only for WordPress's own cookies: without it, a page
+	 * shown to someone with a preview link would be cached and served to every visitor.
 	 *
 	 * @return void
 	 */
-	private static function no_cache(): void {
+	public static function no_cache(): void {
 		nocache_headers();
 		header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private' );
+		header( 'X-Accel-Expires: 0' );
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- The caching plugins' own constant.
 		}
@@ -332,9 +336,11 @@ final class Gate {
 	 */
 	public static function response( string $mode, int $launch = 0 ): array {
 		$headers = array(
-			'X-Robots-Tag'  => 'noindex, nofollow',
+			'X-Robots-Tag'    => 'noindex, nofollow',
 			// Never from a cache: the page must not outlive the launch.
-			'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0, private',
+			'Cache-Control'   => 'no-store, no-cache, must-revalidate, max-age=0, private',
+			// Also not from nginx's FastCGI cache where it ignores Cache-Control (see no_cache()).
+			'X-Accel-Expires' => '0',
 		);
 		if ( Settings::MAINTENANCE === $mode ) {
 			$headers['Retry-After'] = (string) ( $launch > time() ? $launch - time() : HOUR_IN_SECONDS );

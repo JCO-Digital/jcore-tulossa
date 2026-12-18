@@ -189,7 +189,7 @@ final class Links {
 			self::touch( $id );
 		}
 		// The redirect carries the cookie: no cache may keep it and hand it to others.
-		nocache_headers();
+		Gate::no_cache();
 		header( 'Referrer-Policy: no-referrer' );
 		wp_safe_redirect( wp_validate_redirect( remove_query_arg( self::QUERY_ARG ), home_url( '/' ) ) );
 		exit;
