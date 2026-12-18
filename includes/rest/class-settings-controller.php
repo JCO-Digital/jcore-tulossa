@@ -120,6 +120,37 @@ final class Settings_Controller extends Controller {
 	}
 
 	/**
+	 * The capabilities of an account anyone can create on their own: the default role's when
+	 * registration is open (Settings → General, or the network's registration on its main
+	 * site), and WooCommerce's customer role when the shop lets customers create an account.
+	 * Empty when no one can sign up. The screen warns when the chosen capability is one of
+	 * these, since anyone could then register and see the closed site.
+	 *
+	 * @return string[]
+	 */
+	private static function signup_capabilities(): array {
+		$roles = array();
+		$open  = is_multisite()
+			? is_main_site() && in_array( get_site_option( 'registration' ), array( 'user', 'all' ), true )
+			: (bool) get_option( 'users_can_register' );
+		if ( $open ) {
+			$roles[] = (string) get_option( 'default_role' );
+		}
+		if ( class_exists( 'WooCommerce' ) && ( 'yes' === get_option( 'woocommerce_enable_myaccount_registration' ) || 'yes' === get_option( 'woocommerce_enable_signup_and_login_from_checkout' ) ) ) {
+			$roles[] = 'customer';
+		}
+		$capabilities = array();
+		foreach ( array_unique( $roles ) as $name ) {
+			$role = get_role( $name );
+			if ( $role ) {
+				$capabilities = array_merge( $capabilities, array_keys( array_filter( $role->capabilities ) ) );
+			}
+		}
+
+		return array_values( array_unique( $capabilities ) );
+	}
+
+	/**
 	 * The settings and the context the screen shows with them.
 	 *
 	 * @param array<string, mixed> $settings The settings.
@@ -135,6 +166,7 @@ final class Settings_Controller extends Controller {
 				'forced_mode' => Settings::forced_mode(),
 				'your_ip'     => Ip::visitor(),
 				'ip_is_proxy' => Ip::visitor_is_proxy(),
+				'signup_caps' => self::signup_capabilities(),
 				'timezone'    => wp_timezone_string(),
 				'block_theme' => wp_is_block_theme(),
 				'admin_bar'   => Admin_Bar::state(),

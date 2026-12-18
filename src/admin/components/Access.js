@@ -68,6 +68,20 @@ export default function Access( { settings, onChange } ) {
 					options={ capabilities }
 					onChange={ ( capability ) => onChange( { capability } ) }
 				/>
+				{ ( settings.signup_caps || [] ).includes(
+					settings.capability
+				) && (
+					<Notice
+						className="jcore-tulossa-admin__warning"
+						status="warning"
+						isDismissible={ false }
+					>
+						{ __(
+							'Anyone can create an account on this site, and new accounts have this access: anyone who signs up sees the real site. Choose a stricter group, or turn off registration while the site is closed.',
+							'jcore-tulossa'
+						) }
+					</Notice>
+				) }
 
 				<TextareaControl
 					__nextHasNoMarginBottom
