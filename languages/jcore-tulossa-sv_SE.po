@@ -472,3 +472,13 @@ msgstr "lansering"
 msgctxt "block keyword"
 msgid "tulossa"
 msgstr "tulossa"
+
+#: build/admin.js:1
+msgid "Anyone can create an account on this site, and new accounts have this access: anyone who signs up sees the real site. Choose a stricter group, or turn off registration while the site is closed."
+msgstr "Vem som helst kan skapa ett konto på webbplatsen, och nya konton har den här åtkomsten: alla som registrerar sig ser den riktiga webbplatsen. Välj en snävare grupp, eller stäng av registreringen medan webbplatsen är stängd."
+
+#. translators: %s: the address the site sees for the user.
+#: build/admin.js:1
+#, js-format
+msgid "The site sees your address as %s, which looks like the address of a proxy, CDN or load balancer rather than your own. Every visitor coming through it would have the same address, so allowing it would open the site to everyone. Ask the host to pass the visitor’s real address to WordPress."
+msgstr "Webbplatsen ser din adress som %s, vilket ser ut som adressen till en proxy, ett CDN eller en lastbalanserare snarare än din egen. Alla besökare som kommer via den skulle ha samma adress, så att tillåta den skulle öppna webbplatsen för alla. Be webbhotellet att skicka besökarens riktiga adress vidare till WordPress."

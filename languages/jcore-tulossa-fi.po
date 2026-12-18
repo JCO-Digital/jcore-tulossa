@@ -472,3 +472,13 @@ msgstr "julkaisu"
 msgctxt "block keyword"
 msgid "tulossa"
 msgstr "tulossa"
+
+#: build/admin.js:1
+msgid "Anyone can create an account on this site, and new accounts have this access: anyone who signs up sees the real site. Choose a stricter group, or turn off registration while the site is closed."
+msgstr "Kuka tahansa voi luoda sivustolle tunnuksen, ja uusilla tunnuksilla on tämä pääsy: jokainen rekisteröitynyt näkee oikean sivuston. Valitse rajatumpi ryhmä tai poista rekisteröityminen käytöstä siksi aikaa, kun sivusto on suljettu."
+
+#. translators: %s: the address the site sees for the user.
+#: build/admin.js:1
+#, js-format
+msgid "The site sees your address as %s, which looks like the address of a proxy, CDN or load balancer rather than your own. Every visitor coming through it would have the same address, so allowing it would open the site to everyone. Ask the host to pass the visitor’s real address to WordPress."
+msgstr "Sivusto näkee osoitteesi muodossa %s, joka näyttää välityspalvelimen, CDN:n tai kuormantasaajan osoitteelta eikä omaltasi. Kaikilla sen kautta tulevilla kävijöillä olisi sama osoite, joten sen salliminen avaisi sivuston kaikille. Pyydä palveluntarjoajaa välittämään kävijän oikea osoite WordPressille."
