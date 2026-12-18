@@ -38,6 +38,11 @@ final class Ip {
 	);
 
 	/**
+	 * The first 96 bits of an IPv4-mapped IPv6 address (::ffff:192.0.2.5).
+	 */
+	private const MAPPED_PREFIX = "\0\0\0\0\0\0\0\0\0\0\xff\xff";
+
+	/**
 	 * Whether a rule is an address or a CIDR range with a prefix length that fits it, and is
 	 * no wider than MIN_PREFIX allows.
 	 *
@@ -46,16 +51,9 @@ final class Ip {
 	 * @return bool
 	 */
 	public static function valid_rule( string $rule ): bool {
-		$parts = explode( '/', trim( $rule ), 2 );
-		$net   = @inet_pton( $parts[0] ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Invalid input returns false.
-		if ( false === $net ) {
-			return false;
-		}
-		if ( ! isset( $parts[1] ) ) {
-			return true;
-		}
+		$parsed = self::parse_rule( $rule );
 
-		return ctype_digit( $parts[1] ) && (int) $parts[1] <= strlen( $net ) * 8 && (int) $parts[1] >= self::MIN_PREFIX[ strlen( $net ) ];
+		return null !== $parsed && $parsed['bits'] >= self::MIN_PREFIX[ strlen( $parsed['net'] ) ];
 	}
 
 	/**
@@ -86,27 +84,15 @@ final class Ip {
 	 * @return bool
 	 */
 	public static function matches( string $ip, string $rule ): bool {
-		$rule = trim( $rule );
-		$addr = @inet_pton( $ip ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Invalid input returns false.
-		if ( false === $addr || '' === $rule ) {
+		$addr   = self::packed( $ip );
+		$parsed = self::parse_rule( $rule );
+		if ( null === $addr || null === $parsed || strlen( $parsed['net'] ) !== strlen( $addr ) ) {
 			return false;
 		}
-		$bits = null;
-		if ( str_contains( $rule, '/' ) ) {
-			list( $rule, $bits ) = explode( '/', $rule, 2 );
-			if ( ! ctype_digit( $bits ) ) {
-				return false;
-			}
-			$bits = (int) $bits;
-		}
-		$net = @inet_pton( $rule ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- As above.
-		if ( false === $net || strlen( $net ) !== strlen( $addr ) ) {
-			return false;
-		}
-		$length = strlen( $addr ) * 8;
-		$bits   = null === $bits ? $length : $bits;
+		$net  = $parsed['net'];
+		$bits = $parsed['bits'];
 		// A range wider than valid_rule() allows never matches, also if it was stored before.
-		if ( $bits < self::MIN_PREFIX[ strlen( $addr ) ] || $bits > $length ) {
+		if ( $bits < self::MIN_PREFIX[ strlen( $addr ) ] ) {
 			return false;
 		}
 		$bytes = intdiv( $bits, 8 );
@@ -120,5 +106,61 @@ final class Ip {
 		$mask = ( 0xff << ( 8 - $rest ) ) & 0xff;
 
 		return ( ord( $addr[ $bytes ] ) & $mask ) === ( ord( $net[ $bytes ] ) & $mask );
+	}
+
+	/**
+	 * An address in binary, or null when it isn't one. An IPv4-mapped IPv6 address, as a
+	 * dual-stack server may report an IPv4 visitor, is the IPv4 address it holds: it is
+	 * compared with IPv4 rules, and never with an IPv6 range wide enough to hold every one of
+	 * them ("::/16").
+	 *
+	 * @param string $ip The address.
+	 *
+	 * @return string|null
+	 */
+	private static function packed( string $ip ): ?string {
+		$packed = @inet_pton( trim( $ip ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Invalid input returns false.
+		if ( false === $packed ) {
+			return null;
+		}
+
+		return 16 === strlen( $packed ) && str_starts_with( $packed, self::MAPPED_PREFIX ) ? substr( $packed, 12 ) : $packed;
+	}
+
+	/**
+	 * A rule's network in binary and its prefix length, or null when the rule isn't an address
+	 * or a range that fits it. A range of IPv4-mapped addresses is the IPv4 range it holds
+	 * ("::ffff:192.0.2.0/120" is "192.0.2.0/24"), so MIN_PREFIX applies to it as to any IPv4
+	 * range: "::ffff:0:0/96" is all of IPv4.
+	 *
+	 * @param string $rule The rule.
+	 *
+	 * @return array{net: string, bits: int}|null
+	 */
+	private static function parse_rule( string $rule ): ?array {
+		$parts = explode( '/', trim( $rule ), 2 );
+		$net   = @inet_pton( $parts[0] ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Invalid input returns false.
+		if ( false === $net ) {
+			return null;
+		}
+		$length = strlen( $net ) * 8;
+		$bits   = $length;
+		if ( isset( $parts[1] ) ) {
+			if ( ! ctype_digit( $parts[1] ) || (int) $parts[1] > $length ) {
+				return null;
+			}
+			$bits = (int) $parts[1];
+		}
+		if ( 16 === strlen( $net ) && $bits >= 96 && str_starts_with( $net, self::MAPPED_PREFIX ) ) {
+			return array(
+				'net'  => substr( $net, 12 ),
+				'bits' => $bits - 96,
+			);
+		}
+
+		return array(
+			'net'  => $net,
+			'bits' => $bits,
+		);
 	}
 }
