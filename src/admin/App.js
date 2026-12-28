@@ -35,7 +35,7 @@ const updateAdminBar = ( state ) => {
 };
 
 /**
- * The settings screen: the mode and launch time, who sees the real site, and the client
+ * The settings screen: the mode, launch and closing times, who sees the real site, and the client
  * preview links. Settings save with the button; links are created and revoked at once.
  *
  * @return {Element} Element to render.
@@ -76,7 +76,7 @@ export default function App() {
 		);
 	}
 
-	const keys = [ 'mode', 'capability', 'launch', 'ips', 'paths' ];
+	const keys = [ 'mode', 'capability', 'launch', 'close', 'ips', 'paths' ];
 	const dirty = keys.some( ( key ) => draft[ key ] !== saved[ key ] );
 	const change = ( changes ) => setDraft( { ...draft, ...changes } );
 

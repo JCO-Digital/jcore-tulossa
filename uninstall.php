@@ -33,6 +33,7 @@ function jcore_tulossa_uninstall_site(): void {
 	delete_option( 'jcore_tulossa_links_used' );
 	delete_option( 'jcore_tulossa_mode_seen' );
 	wp_clear_scheduled_hook( 'jcore_tulossa_launch' );
+	wp_clear_scheduled_hook( 'jcore_tulossa_close' );
 }
 
 if ( is_multisite() ) {

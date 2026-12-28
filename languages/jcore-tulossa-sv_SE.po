@@ -201,6 +201,18 @@ msgstr "Lanseringstiden är inte ett giltigt datum och klockslag."
 msgid "The launch time must be in the future."
 msgstr "Lanseringstiden måste vara i framtiden."
 
+#: includes/rest/class-settings-controller.php
+msgid "The closing time is not a valid date and time."
+msgstr "Stängningstiden är inte ett giltigt datum och klockslag."
+
+#: includes/rest/class-settings-controller.php
+msgid "The closing time must be in the future."
+msgstr "Stängningstiden måste vara i framtiden."
+
+#: includes/rest/class-settings-controller.php
+msgid "The launch time and the closing time can’t be the same."
+msgstr "Lanseringstiden och stängningstiden kan inte vara samma."
+
 #. translators: %s: the invalid lines, comma separated.
 #: includes/rest/class-settings-controller.php:114
 #, php-format
@@ -407,6 +419,36 @@ msgstr "Ställ in lanseringstid"
 #: build/admin.js:6
 msgid "Clear the launch time"
 msgstr "Rensa lanseringstiden"
+
+#: build/admin.js:6
+msgid "Closing time"
+msgstr "Stängningstid"
+
+#. translators: %s: the site's time zone, e.g. Europe/Helsinki.
+#: build/admin.js:6
+msgid "The site is open until this time (%s), then closes by itself and visitors see the coming soon page. Leave empty to close the site by hand."
+msgstr "Webbplatsen är öppen fram till den här tiden (%s) och stängs sedan av sig själv, och besökarna ser kommer snart-sidan. Lämna tomt för att stänga webbplatsen själv."
+
+#: build/admin.js:6
+msgid "Set closing time"
+msgstr "Ställ in stängningstid"
+
+#: build/admin.js:6
+msgid "Closing time: not set. Set closing time"
+msgstr "Stängningstid: inte inställd. Ställ in stängningstid"
+
+#. translators: %s: the closing time.
+#: build/admin.js:6
+msgid "Closing time: %s. Change"
+msgstr "Stängningstid: %s. Ändra"
+
+#: build/admin.js:6
+msgid "Clear the closing time"
+msgstr "Rensa stängningstiden"
+
+#: build/admin.js:6
+msgid "The site is closed already. Set the mode to Off to keep it open until the closing time."
+msgstr "Webbplatsen är redan stängd. Ställ in läget på Av för att hålla den öppen fram till stängningstiden."
 
 #: build/admin.js:6
 msgid "Clear"

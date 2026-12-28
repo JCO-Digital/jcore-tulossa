@@ -201,6 +201,18 @@ msgstr "Julkaisuaika ei ole kelvollinen päivämäärä ja kellonaika."
 msgid "The launch time must be in the future."
 msgstr "Julkaisuajan täytyy olla tulevaisuudessa."
 
+#: includes/rest/class-settings-controller.php
+msgid "The closing time is not a valid date and time."
+msgstr "Sulkemisaika ei ole kelvollinen päivämäärä ja kellonaika."
+
+#: includes/rest/class-settings-controller.php
+msgid "The closing time must be in the future."
+msgstr "Sulkemisajan täytyy olla tulevaisuudessa."
+
+#: includes/rest/class-settings-controller.php
+msgid "The launch time and the closing time can’t be the same."
+msgstr "Julkaisuaika ja sulkemisaika eivät voi olla samat."
+
 #. translators: %s: the invalid lines, comma separated.
 #: includes/rest/class-settings-controller.php:114
 #, php-format
@@ -407,6 +419,36 @@ msgstr "Aseta julkaisuaika"
 #: build/admin.js:6
 msgid "Clear the launch time"
 msgstr "Tyhjennä julkaisuaika"
+
+#: build/admin.js:6
+msgid "Closing time"
+msgstr "Sulkemisaika"
+
+#. translators: %s: the site's time zone, e.g. Europe/Helsinki.
+#: build/admin.js:6
+msgid "The site is open until this time (%s), then closes by itself and visitors see the coming soon page. Leave empty to close the site by hand."
+msgstr "Sivusto on avoinna tähän aikaan asti (%s) ja sulkeutuu sitten itsestään, jolloin kävijät näkevät Tulossa-sivun. Jätä tyhjäksi, jos suljet sivuston itse."
+
+#: build/admin.js:6
+msgid "Set closing time"
+msgstr "Aseta sulkemisaika"
+
+#: build/admin.js:6
+msgid "Closing time: not set. Set closing time"
+msgstr "Sulkemisaika: ei asetettu. Aseta sulkemisaika"
+
+#. translators: %s: the closing time.
+#: build/admin.js:6
+msgid "Closing time: %s. Change"
+msgstr "Sulkemisaika: %s. Muuta"
+
+#: build/admin.js:6
+msgid "Clear the closing time"
+msgstr "Tyhjennä sulkemisaika"
+
+#: build/admin.js:6
+msgid "The site is closed already. Set the mode to Off to keep it open until the closing time."
+msgstr "Sivusto on jo suljettu. Aseta tilaksi Pois päältä, niin se on avoinna sulkemisaikaan asti."
 
 #: build/admin.js:6
 msgid "Clear"
