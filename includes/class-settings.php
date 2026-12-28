@@ -96,6 +96,11 @@ final class Settings {
 		}
 		if ( self::OFF === $old['mode'] && self::OFF !== $settings['mode'] ) {
 			$settings['since'] = time();
+			// A launch time that passed while the site was open is over: left in place, it would
+			// open the site again on the next request.
+			if ( self::local_to_timestamp( $settings['launch'] ) <= time() ) {
+				$settings['launch'] = '';
+			}
 			Content::ensure();
 		}
 		update_option( self::OPTION, $settings, true );
