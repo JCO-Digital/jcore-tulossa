@@ -4,7 +4,7 @@ Tags: jcore
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,6 +52,22 @@ The readable source of the built assets is published at https://github.com/JCO-D
 2. Activate the plugin.
 
 == Changelog ==
+
+= 0.3.0 (2026-12-28) =
+
+* Feature: launch - close the site by itself at a set closing time
+* Feature: gate - empty Nginx Helper's cache when the mode changes
+* Fix: launch - keep a site closed by hand closed after an old launch time
+* Fix: gate - empty page caches when JCORE_TULOSSA_MODE changes the mode
+* Fix: i18n - Finnish and Swedish for the new access warnings
+* Fix: ci - read-only token by default, pin the release action
+* Fix: links - mark the preview cookie Secure on an https site behind a proxy
+* Fix: admin - warn when anyone who signs up would see the closed site
+* Fix: admin - warn when the site sees a proxy's address instead of yours
+* Fix: ip - compare IPv4-mapped IPv6 addresses as IPv4
+* Fix: gate - keep nginx page caches from storing the real site while it is closed
+* Documentation: readme - list Nginx Helper and the constant among the cache purges
+* Documentation: readme - list what stays reachable while the site is closed
 
 = 0.2.0 =
 
