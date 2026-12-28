@@ -51,6 +51,9 @@ final class Settings_Controller extends Controller {
 						'launch'     => array(
 							'type' => 'string',
 						),
+						'close'      => array(
+							'type' => 'string',
+						),
 						'ips'        => array(
 							'type' => 'string',
 						),
@@ -84,7 +87,7 @@ final class Settings_Controller extends Controller {
 	 */
 	public function update_settings( WP_REST_Request $request ) {
 		$changes = array();
-		foreach ( array( 'mode', 'capability', 'launch', 'ips', 'paths' ) as $key ) {
+		foreach ( array( 'mode', 'capability', 'launch', 'close', 'ips', 'paths' ) as $key ) {
 			if ( $request->has_param( $key ) ) {
 				$changes[ $key ] = $request->get_param( $key );
 			}
@@ -98,6 +101,20 @@ final class Settings_Controller extends Controller {
 			if ( $launch <= time() ) {
 				return new \WP_Error( 'jcore_tulossa_launch', __( 'The launch time must be in the future.', 'jcore-tulossa' ), array( 'status' => 400 ) );
 			}
+		}
+
+		if ( isset( $changes['close'] ) && '' !== $changes['close'] ) {
+			$close = Settings::local_to_timestamp( (string) $changes['close'] );
+			if ( ! $close ) {
+				return new \WP_Error( 'jcore_tulossa_close', __( 'The closing time is not a valid date and time.', 'jcore-tulossa' ), array( 'status' => 400 ) );
+			}
+			if ( $close <= time() ) {
+				return new \WP_Error( 'jcore_tulossa_close', __( 'The closing time must be in the future.', 'jcore-tulossa' ), array( 'status' => 400 ) );
+			}
+		}
+		$times = array_merge( Settings::get(), $changes );
+		if ( '' !== $times['close'] && $times['close'] === $times['launch'] ) {
+			return new \WP_Error( 'jcore_tulossa_close', __( 'The launch time and the closing time can’t be the same.', 'jcore-tulossa' ), array( 'status' => 400 ) );
 		}
 
 		$invalid = array();

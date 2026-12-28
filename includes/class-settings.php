@@ -1,7 +1,7 @@
 <?php
 /**
- * The plugin's settings: the mode, who sees the real site, the launch time and the lists of
- * IP addresses and paths that are let through.
+ * The plugin's settings: the mode, who sees the real site, the launch and closing times and
+ * the lists of IP addresses and paths that are let through.
  *
  * @package Jcore\Tulossa
  */
@@ -54,6 +54,7 @@ final class Settings {
 	 * - mode:       off, coming_soon or maintenance.
 	 * - capability: logged-in users with it see the real site.
 	 * - launch:     when the site opens by itself, local time "Y-m-d\TH:i", or ''.
+	 * - close:      when the site closes by itself (coming soon), local time as launch, or ''.
 	 * - ips:        addresses and CIDR ranges that see the real site, one per line.
 	 * - paths:      pages that stay open, one per line, with the pages below them; a path
 	 *               under /wp-json keeps those REST routes open.
@@ -63,6 +64,7 @@ final class Settings {
 		'mode'       => self::OFF,
 		'capability' => 'edit_posts',
 		'launch'     => '',
+		'close'      => '',
 		'ips'        => '',
 		'paths'      => '',
 		'since'      => 0,
@@ -81,7 +83,7 @@ final class Settings {
 
 	/**
 	 * Saves some settings. Unknown keys are dropped and every value is sanitised; closing the
-	 * site records when, and a new launch time (re)schedules the launch.
+	 * site records when, and a new launch or closing time (re)schedules its cron event.
 	 *
 	 * @param array<string, mixed> $changes Settings to change.
 	 *
@@ -96,11 +98,16 @@ final class Settings {
 		}
 		if ( self::OFF === $old['mode'] && self::OFF !== $settings['mode'] ) {
 			$settings['since'] = time();
+			// A launch time that passed while the site was open is over: left in place, it would
+			// open the site again on the next request.
+			if ( self::local_to_timestamp( $settings['launch'] ) <= time() ) {
+				$settings['launch'] = '';
+			}
 			Content::ensure();
 		}
 		update_option( self::OPTION, $settings, true );
 
-		if ( $old['launch'] !== $settings['launch'] ) {
+		if ( $old['launch'] !== $settings['launch'] || $old['close'] !== $settings['close'] ) {
 			Launch::schedule();
 		}
 		self::check_mode( $before );
@@ -109,8 +116,8 @@ final class Settings {
 	}
 
 	/**
-	 * Announces a change of the mode in force, whatever changed it: the setting, the launch,
-	 * or JCORE_TULOSSA_MODE in wp-config.php (noticed on the next request). The mode last seen
+	 * Announces a change of the mode in force, whatever changed it: the setting, the launch
+	 * or closing time, or JCORE_TULOSSA_MODE in wp-config.php (noticed on the next request). The mode last seen
 	 * is kept in an option; a setting that changes under the constant changes nothing visitors
 	 * see, so it isn't announced.
 	 *
@@ -158,6 +165,7 @@ final class Settings {
 				$capability = sanitize_key( (string) $value );
 				return '' !== $capability ? $capability : self::DEFAULTS['capability'];
 			case 'launch':
+			case 'close':
 				return self::local_to_timestamp( (string) $value ) ? (string) $value : '';
 			case 'ips':
 			case 'paths':
@@ -212,6 +220,15 @@ final class Settings {
 	 */
 	public static function launch_timestamp(): int {
 		return self::local_to_timestamp( (string) self::get()['launch'] );
+	}
+
+	/**
+	 * The closing time as a Unix timestamp, 0 without one.
+	 *
+	 * @return int
+	 */
+	public static function close_timestamp(): int {
+		return self::local_to_timestamp( (string) self::get()['close'] );
 	}
 
 	/**

@@ -21,6 +21,7 @@ The setting is under Settings → JCORE Tulossa. A red "Tulossa" badge in the ad
 * **Two modes** – Coming soon for a site that hasn't launched yet, Maintenance (HTTP 503 with Retry-After, so search engines come back later) for one that is being worked on. Neither page is indexed or cached.
 * **Pages you edit like any other** – a private "Coming soon" and "Under maintenance" page, marked as such in Pages, created on first use (and again if deleted) and translatable with Polylang. Their template is blank, in the theme's styles, with no header or footer, and editable in the Site Editor.
 * **Scheduled launch** – set a launch time and the site opens by itself. The Launch countdown block counts down to it.
+* **Scheduled closing** – set a closing time and the site stays open until then, then closes by itself and shows the coming soon page. With a later launch time it opens again.
 * **Preview links** – send a client a link that lets them see the real site without an account. Links can expire and can be revoked at any time.
 * **Who sees the site** – choose which logged-in users get through, allow IP addresses or ranges, and keep paths such as the privacy policy or a payment provider's callback open.
 * **Site Health** – warns about a site that has stayed closed too long, and about an open site that still asks search engines not to index it.

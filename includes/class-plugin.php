@@ -76,13 +76,14 @@ final class Plugin {
 	}
 
 	/**
-	 * On deactivation: no launch left waiting in cron. The settings stay, so the site is
+	 * On deactivation: no launch or closing left waiting in cron. The settings stay, so the site is
 	 * closed again if the plugin comes back.
 	 *
 	 * @return void
 	 */
 	public static function deactivate(): void {
 		wp_clear_scheduled_hook( Launch::CRON_HOOK );
+		wp_clear_scheduled_hook( Launch::CLOSE_CRON_HOOK );
 	}
 
 	/**

@@ -1,58 +1,17 @@
 import {
-	BaseControl,
-	Button,
 	Card,
 	CardBody,
 	CardHeader,
-	DateTimePicker,
-	Dropdown,
 	ExternalLink,
 	Notice,
 	RadioControl,
 } from '@wordpress/components';
-import { format, getSettings } from '@wordpress/date';
 import { __, sprintf } from '@wordpress/i18n';
 
-/**
- * The launch time is stored as the site's local time, "YYYY-MM-DDTHH:mm".
- *
- * @param {string|null} value The picker's value, "YYYY-MM-DDTHH:mm:ss", or null.
- *
- * @return {string} The value to store, or ''.
- */
-const toLaunch = ( value ) => ( value ? value.slice( 0, 16 ) : '' );
+import TimeControl from './TimeControl';
 
 /**
- * Whether the site shows times in 12-hour format: an "a" or "A" in its time format
- * (Settings → General) that isn't escaped. The same test as the post editor's scheduling:
- * reversed, an escaping backslash comes after the character.
- *
- * @return {boolean} Whether it does.
- */
-const is12Hour = () =>
-	/a(?!\\)/i.test(
-		getSettings()
-			.formats.time.toLowerCase()
-			.replace( /\\\\/g, '' )
-			.split( '' )
-			.reverse()
-			.join( '' )
-	);
-
-/**
- * The launch time as the site shows dates and times (Settings → General).
- *
- * @param {string} launch "YYYY-MM-DDTHH:mm".
- *
- * @return {string} The date and time.
- */
-const formatLaunch = ( launch ) => {
-	const { formats } = getSettings();
-	return format( `${ formats.date } ${ formats.time }`, launch );
-};
-
-/**
- * The mode, the launch time and links to the page itself.
+ * The mode, the launch and closing times and links to the page itself.
  *
  * @param {Object}   props
  * @param {Object}   props.settings The settings being edited.
@@ -121,8 +80,7 @@ export default function Status( { settings, saved, onChange } ) {
 					</p>
 				) }
 
-				<BaseControl
-					__nextHasNoMarginBottom
+				<TimeControl
 					id="jcore-tulossa-launch"
 					label={ __( 'Launch time', 'jcore-tulossa' ) }
 					help={ sprintf(
@@ -133,76 +91,59 @@ export default function Status( { settings, saved, onChange } ) {
 						),
 						settings.timezone
 					) }
-				>
-					<div className="jcore-tulossa-admin__launch">
-						{ /* A button's label would replace its text (the time), so
-						the name says both, and the help is linked to it. */ }
-						<Dropdown
-							popoverProps={ { placement: 'bottom-start' } }
-							renderToggle={ ( { isOpen, onToggle } ) => (
-								<Button
-									id="jcore-tulossa-launch"
-									variant="secondary"
-									onClick={ onToggle }
-									aria-expanded={ isOpen }
-									aria-label={
-										settings.launch
-											? sprintf(
-													/* translators: %s: the launch time. */
-													__(
-														'Launch time: %s. Change',
-														'jcore-tulossa'
-													),
-													formatLaunch(
-														settings.launch
-													)
-											  )
-											: __(
-													'Launch time: not set. Set launch time',
-													'jcore-tulossa'
-											  )
-									}
-									aria-describedby="jcore-tulossa-launch__help"
-									__next40pxDefaultSize
-								>
-									{ settings.launch
-										? formatLaunch( settings.launch )
-										: __(
-												'Set launch time',
-												'jcore-tulossa'
-										  ) }
-								</Button>
-							) }
-							renderContent={ () => (
-								<DateTimePicker
-									currentDate={ settings.launch || null }
-									onChange={ ( value ) =>
-										onChange( {
-											launch: toLaunch( value ),
-										} )
-									}
-									is12Hour={ is12Hour() }
-									startOfWeek={
-										getSettings().l10n.startOfWeek
-									}
-								/>
-							) }
-						/>
-						{ settings.launch && (
-							<Button
-								variant="tertiary"
-								onClick={ () => onChange( { launch: '' } ) }
-								aria-label={ __(
-									'Clear the launch time',
-									'jcore-tulossa'
-								) }
-								__next40pxDefaultSize
-							>
-								{ __( 'Clear', 'jcore-tulossa' ) }
-							</Button>
+					value={ settings.launch }
+					onChange={ ( launch ) => onChange( { launch } ) }
+					setText={ __( 'Set launch time', 'jcore-tulossa' ) }
+					unsetLabel={ __(
+						'Launch time: not set. Set launch time',
+						'jcore-tulossa'
+					) }
+					/* translators: %s: the launch time. */
+					changeLabel={ __(
+						'Launch time: %s. Change',
+						'jcore-tulossa'
+					) }
+					clearLabel={ __(
+						'Clear the launch time',
+						'jcore-tulossa'
+					) }
+				/>
+				<TimeControl
+					id="jcore-tulossa-close"
+					label={ __( 'Closing time', 'jcore-tulossa' ) }
+					help={ sprintf(
+						/* translators: %s: the site's time zone, e.g. Europe/Helsinki. */
+						__(
+							'The site is open until this time (%s), then closes by itself and visitors see the coming soon page. Leave empty to close the site by hand.',
+							'jcore-tulossa'
+						),
+						settings.timezone
+					) }
+					value={ settings.close }
+					onChange={ ( close ) => onChange( { close } ) }
+					setText={ __( 'Set closing time', 'jcore-tulossa' ) }
+					unsetLabel={ __(
+						'Closing time: not set. Set closing time',
+						'jcore-tulossa'
+					) }
+					/* translators: %s: the closing time. */
+					changeLabel={ __(
+						'Closing time: %s. Change',
+						'jcore-tulossa'
+					) }
+					clearLabel={ __(
+						'Clear the closing time',
+						'jcore-tulossa'
+					) }
+				/>
+				{ settings.close && settings.mode !== 'off' && (
+					<p className="description">
+						{ __(
+							'The site is closed already. Set the mode to Off to keep it open until the closing time.',
+							'jcore-tulossa'
 						) }
-					</div>
-				</BaseControl>
+					</p>
+				) }
 
 				<h3>{ __( 'The page', 'jcore-tulossa' ) }</h3>
 				<p>
